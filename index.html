@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tab Huddle – tab groups &amp; tab manager for Chrome</title>
+<meta name="description" content="Tab group manager for Chrome. Rules written as plain sentences sort new tabs into groups, and one search box finds any tab. Free, no account, nothing leaves your computer.">
+<link rel="icon" href="images/icon-128.png">
+<link rel="canonical" href="https://tabhuddle.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tab Huddle">
+<meta property="og:title" content="Tab Huddle – tab groups &amp; tab manager for Chrome">
+<meta property="og:description" content="Tab group manager for Chrome. Rules written as plain sentences sort new tabs into groups, and one search box finds any tab. Free, no account, nothing leaves your computer.">
+<meta property="og:image" content="https://tabhuddle.github.io/images/1-overview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Tab Huddle’s full page, with every window, group and tab in one view">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://tabhuddle.github.io/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d1626" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6ea" media="(prefers-color-scheme: light)">
+<style>
+:root {
+  /* Deep navy, cream text, butter button. Teal leads; sky and seafoam support; coral and butter are small accents. */
+  --bg: #0d1626; --bg-2: #111c30; --surface: #16233a; --surface-2: #1d2c47; --line: #2a3b58; --line-2: #3b5072;
+  --text: #f6f0e1; --muted: #b3c0d2; --faint: #8a9ab0;
+  --accent: #ffd978; --accent-ink: #13203a; --link: #ffd978;
+  --teal: #4fcfbf; --sky: #84c3e6; --sea: #9bd8c2; --coral: #ff8f78; --green: #6fd39a; --butter: #ffd978; --muted-c: #8a9ab0;
+  --nav: rgb(13 22 38 / .8); --shadow: 0 30px 80px -20px rgb(0 0 0 / .7); --chip-ink: #0f1a2e;
+  --hero-grad: linear-gradient(100deg, #5fd2c2, #8cc8e6);
+  /* The extension's own AI highlight, used for the AI section and the AI chips only */
+  --ai-grad: linear-gradient(120deg, #5a4bd8 0%, #8c3fd0 50%, #bf3f78 100%); --ai: #b99dff; --ai-soft: #2a2442; --ai-ink: #fff;
+  --dot: rgb(255 255 255 / .055);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbf6ea; --bg-2: #f4ecd9; --surface: #ffffff; --surface-2: #f7f1e3; --line: #e6dcc5; --line-2: #d3c6a8;
+    --text: #13213a; --muted: #4a586c; --faint: #66748a;
+    --accent: #13233d; --accent-ink: #fff6dc; --link: #17607f;
+    --teal: #0b7f74; --sky: #1f6a95; --sea: #2a7a62; --coral: #c4492f; --green: #1a7f4b; --butter: #a87500; --muted-c: #66748a;
+    --nav: rgb(251 246 234 / .84); --shadow: 0 30px 70px -24px rgb(19 35 61 / .32); --chip-ink: #ffffff;
+    --hero-grad: linear-gradient(100deg, #0b7f74, #1f6a95);
+    --ai: #7c4ddb; --ai-soft: #f3edff; --ai-chip-ink: #fff;
+    --dot: rgb(19 35 61 / .07);
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 93.75%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.0667rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(79rem, 100% - 2.5rem); margin-inline: auto; }
+h1, h2, h3 { margin: 0; letter-spacing: -.03em; line-height: 1.05; font-weight: 800; }
+h2 { font-size: clamp(2.1rem, 5.2vw, 3.6rem); }
+h3 { font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; }
+.sub { margin: .9rem 0 0; color: var(--muted); font-size: clamp(1.02rem, 1.6vw, 1.2rem); max-width: 40rem; }
+.sr:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The folder tab: the shape of the icon, used as a label everywhere */
+.tag { display: inline-block; padding: .28rem .8rem .22rem; border-radius: 10px 10px 3px 3px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent); border-bottom-width: 3px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 20; background: var(--nav); backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.nav .wrap { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; }
+.brand { display: flex; align-items: center; gap: .55rem; color: var(--text); font-weight: 800; letter-spacing: -.02em; text-decoration: none; font-size: 1.08rem; flex: none; }
+.brand img { width: 30px; height: 30px; }
+.links { display: flex; gap: .2rem; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.links a { color: var(--muted); text-decoration: none; font-size: .93rem; font-weight: 600; padding: .35rem .7rem; border-radius: 999px; white-space: nowrap; }
+.links a:hover { color: var(--text); background: var(--surface-2); }
+.links a[aria-current] { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--teal); }
+.mini { flex: none; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: .9rem; text-decoration: none; }
+.mini svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+/* More pages: a small menu that opens without a script */
+/* The menu is a popover, so a click anywhere else, or Escape, closes it without any script */
+.nav .more { position: relative; flex: none; }
+.nav .more .morebtn { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border-radius: 999px; border: 0; background: none; font: inherit; cursor: pointer; color: var(--muted); font-size: .93rem; font-weight: 600; white-space: nowrap; anchor-name: --more; }
+.nav .more .morebtn:hover, .nav .more:has(.panel:popover-open) .morebtn { color: var(--text); background: var(--surface-2); }
+.more .morebtn svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; }
+.more:has(.panel:popover-open) .morebtn .chev { rotate: 180deg; }
+.more .morebtn .bars { display: none; }
+.more .panel { position: fixed; inset: auto; margin: 0; right: max(1.25rem, calc((100vw - 79rem) / 2)); top: 4.3rem; z-index: 30; gap: .1rem; min-width: 12.5rem; padding: .45rem; border-radius: 16px; overflow: visible; color: var(--text); background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow); }
+.more .panel:popover-open { display: grid; }
+@supports (anchor-name: --a) { .more .panel { position-anchor: --more; top: calc(anchor(bottom) + .55rem); right: anchor(right); } }
+.more .panel::before { content: ""; height: 4px; margin: -.45rem -.45rem .35rem; border-radius: 16px 16px 0 0; background: linear-gradient(90deg, var(--teal) 0 33%, var(--coral) 33% 66%, var(--butter) 66%); }
+.more .panel a { display: block; padding: .5rem .8rem; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 650; font-size: .95rem; }
+.more .panel a:hover { background: var(--surface-2); }
+.more .panel a[aria-current] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--teal); }
+.more.small-only { display: none; }
+@media (max-width: 52rem) {
+  .links { display: none; } .mini { margin-left: auto; }
+  .more.small-only { display: block; }
+  .more .morebtn .chev { display: none; }
+  .more .morebtn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .more .morebtn .bars { display: block; width: 1.3rem; height: 1.3rem; }
+  .nav .more .morebtn { padding: .45rem; border: 1px solid var(--line-2); }
+  /* Opens under the whole bar, lined up with the page edge */
+  .more .panel { right: 1.25rem; }
+}
+@media (max-width: 26rem) { .nav .wrap { gap: .55rem; } .mini { padding: .45rem .75rem; } .mini svg { display: none; } }
+/* Very narrow phones: the logo stands in for the name so the bar still fits */
+@media (max-width: 23rem) { .nav .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+/* A livelier bar: a colour hairline, a logo tile, links that underline themselves, a button with a shine, and, as the page scrolls, a slimmer bar with a shadow */
+.nav { border-bottom: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 80%, transparent); }
+.nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--teal) 18%, var(--butter) 50%, var(--coral) 82%, transparent); opacity: .75; pointer-events: none; }
+.brand { gap: .65rem; font-size: 1.12rem; }
+.brand img { width: 34px; height: 34px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); border: 1px solid var(--line-2); transition: rotate .3s, scale .3s; }
+.brand:hover img { rotate: -8deg; scale: 1.08; }
+.links a { position: relative; padding: .4rem .8rem; }
+.links a::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .22rem; height: 2px; border-radius: 2px; background: var(--teal); transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.links a:hover, .links a:focus-visible { background: transparent; color: var(--text); }
+.links a:hover::after, .links a:focus-visible::after { transform: scaleX(1); }
+.links a[aria-current] { box-shadow: none; background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--text); }
+.links a[aria-current]::after { transform: scaleX(1); }
+.nav .more .morebtn { border: 1px solid var(--line-2); }
+/* The More button: a soft pill whose arrow sits in its own small circle */
+@media (min-width: 52.01rem) {
+  .nav .more .morebtn { gap: .5rem; padding: .3rem .35rem .3rem .95rem; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); border-color: var(--line-2); transition: background .2s, border-color .2s, box-shadow .2s; }
+  .nav .more .morebtn .chev { box-sizing: border-box; width: 1.55rem; height: 1.55rem; padding: .27rem; border-radius: 50%; background: color-mix(in srgb, var(--text) 12%, transparent); transition: rotate .25s, background .2s, color .2s; }
+  .nav .more .morebtn:hover { background: color-mix(in srgb, var(--teal) 14%, transparent); border-color: color-mix(in srgb, var(--teal) 60%, var(--line-2)); }
+  .nav .more .morebtn:hover .chev { background: var(--teal); color: var(--bg); }
+  .nav .more:has(.panel:popover-open) .morebtn { background: color-mix(in srgb, var(--teal) 18%, transparent); border-color: var(--teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 22%, transparent); }
+  .nav .more:has(.panel:popover-open) .morebtn .chev { background: var(--teal); color: var(--bg); }
+}
+.nav .more .morebtn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.mini { position: relative; overflow: hidden; padding: .5rem 1rem; box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); transition: translate .2s, box-shadow .2s; }
+.mini::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%); translate: -130% 0; }
+.mini:hover { translate: 0 -2px; box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--accent) 80%, transparent); }
+.mini:hover::after { translate: 130% 0; transition: translate .7s; }
+.mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .nav .wrap { animation: slim linear both; animation-timeline: scroll(root block); animation-range: 0 140px; }
+    .nav { animation: lift linear both; animation-timeline: scroll(root block); animation-range: 0 140px; }
+    @keyframes slim { to { min-height: 3.1rem; } }
+    @keyframes lift { to { box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 80%, transparent), 0 14px 30px -18px rgb(0 0 0 / .6); } }
+  }
+}
+
+/* The button */
+.cta { display: inline-flex; align-items: center; gap: .85rem; padding: .85rem 1.3rem .85rem 1.1rem; border-radius: 16px; background: var(--accent); color: var(--accent-ink); text-decoration: none; box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 18px 40px -10px color-mix(in srgb, var(--accent) 55%, transparent); transition: transform .15s, box-shadow .15s; }
+.cta:hover { transform: translateY(-2px); box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 24px 48px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
+.cta:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.cta svg { width: 1.7rem; height: 1.7rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cta .out { width: 1.15rem; height: 1.15rem; opacity: .7; }
+.cta span { display: grid; line-height: 1.2; text-align: left; }
+.cta strong { font-size: 1.15rem; letter-spacing: -.01em; }
+.cta small { font-size: .78rem; opacity: .78; }
+.cta:focus-visible { outline-color: var(--coral); outline-offset: 5px; }
+
+/* The wavy underline */
+.scribble { position: absolute; left: .02em; width: 96%; bottom: -.04em; height: .2em; overflow: visible; fill: none; stroke: var(--butter); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 340; opacity: .9; }
+@keyframes draw { from { stroke-dashoffset: 340; } to { stroke-dashoffset: 0; } }
+
+/* Product frames */
+.frame { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.frame .bar { display: flex; gap: 6px; padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff6159; }
+.frame .bar i:nth-child(2) { background: #febc2e; } .frame .bar i:nth-child(3) { background: #28c840; }
+.frame img { display: block; width: 100%; height: auto; }
+
+/* Sections */
+.sec { padding: clamp(4.5rem, 10vw, 8rem) 0 0; }
+.head { display: grid; justify-items: start; gap: .9rem; margin-bottom: clamp(2rem, 4vw, 3.2rem); }
+.head .sub { margin: 0; }
+.head.center { justify-items: center; text-align: center; }
+.head.center .sub { margin-inline: auto; }
+kbd { display: inline-block; padding: .08rem .48rem; border: 1px solid var(--line-2); border-bottom-width: 3px; border-radius: 7px; background: var(--surface-2); color: var(--text); font: 700 .82em/1.4 ui-monospace, Consolas, monospace; }
+
+/* Questions */
+details { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); transition: border-color .2s; }
+details:hover, details[open] { border-color: var(--line-2); }
+summary { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.2rem; cursor: pointer; list-style: none; border-radius: 16px; }
+summary::-webkit-details-marker { display: none; }
+.qa { flex: 1; min-width: 0; display: grid; gap: .15rem; }
+.q { font-weight: 750; font-size: 1.05rem; }
+.peek { color: var(--faint); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details[open] .peek { display: none; }
+summary .pm { flex: none; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface-2); position: relative; transition: rotate .25s, background .25s; }
+summary .pm::before, summary .pm::after { content: ""; position: absolute; left: 50%; top: 50%; width: .75rem; height: 2px; margin: -1px 0 0 -.375rem; background: var(--text); border-radius: 2px; }
+summary .pm::after { rotate: 90deg; transition: rotate .25s; }
+details[open] .pm { background: var(--accent); }
+details[open] .pm::before, details[open] .pm::after { background: var(--accent-ink); }
+details[open] .pm::after { rotate: 0deg; }
+details p { margin: 0; padding: 0 1.2rem 1.1rem; color: var(--muted); max-width: 46rem; }
+
+.skip:focus { position: fixed; z-index: 50; left: 1rem; top: .6rem; padding: .5rem 1rem; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+footer { position: relative; margin-top: 5rem; padding: 3.4rem 0 2rem; color: var(--muted); font-size: .95rem; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--teal) 7%, transparent)); isolation: isolate; }
+footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--teal) 25%, var(--butter) 55%, var(--coral) 80%, transparent); opacity: .7; }
+footer .wrap { display: grid; gap: 2.2rem; }
+footer .tabs { position: absolute; top: -1.1rem; left: max(1.2rem, calc((100vw - 79rem) / 2 + 1.2rem)); display: flex; gap: .35rem; z-index: -1; }
+footer .tabs i { display: block; width: 2.6rem; height: 1.1rem; border-radius: 9px 9px 0 0; background: var(--c); opacity: .9; }
+footer .tabs i:nth-child(1) { --c: var(--teal); } footer .tabs i:nth-child(2) { --c: var(--coral); } footer .tabs i:nth-child(3) { --c: var(--butter); }
+footer .main { display: grid; gap: 2.2rem; }
+footer .about { display: grid; gap: .8rem; justify-items: start; align-content: start; max-width: 22rem; }
+footer .about .brand { color: var(--text); }
+footer .about p { line-height: 1.5; }
+footer .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.8rem 2rem; }
+footer .cols div { display: grid; gap: .15rem; align-content: start; }
+footer .cols strong { color: var(--text); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .55rem; display: flex; align-items: center; gap: .5rem; }
+footer .cols strong::before { content: ""; width: .55rem; height: .55rem; border-radius: 3px 3px 0 0; background: var(--c, var(--teal)); }
+footer .cols a { position: relative; width: fit-content; padding: .22rem 0; color: var(--muted); text-decoration: none; transition: color .15s, translate .15s; overflow-wrap: anywhere; }
+footer .cols a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .1rem; height: 2px; border-radius: 2px; background: var(--teal); scale: 0 1; transform-origin: left; transition: scale .2s; }
+footer .cols a:hover, footer .cols a:focus-visible { color: var(--text); translate: 3px 0; }
+footer .cols a:hover::after, footer .cols a:focus-visible::after { scale: 1 1; }
+footer .base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: .85rem; }
+footer .base p { margin: 0; flex: 1 1 28rem; line-height: 1.5; }
+footer .totop { display: inline-flex; align-items: center; gap: .4rem; color: var(--text); text-decoration: none; padding: .35rem .8rem; border-radius: 999px; border: 1px solid var(--line-2); transition: border-color .15s, color .15s; }
+footer .totop svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: translate .15s; }
+footer .totop:hover, footer .totop:focus-visible { border-color: var(--teal); color: var(--teal); }
+footer .totop:hover svg { translate: 0 -2px; }
+@media (min-width: 52rem) { footer .main { grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 3rem; } footer .cols { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); } }
+
+/* The third dot on the hero's group-count sticker */
+:root { --lav: #b8a9e8; }
+@media (prefers-color-scheme: light) { :root { --lav: #7a68c4; } }
+/* Hero */
+.hero { position: relative; padding: clamp(2.5rem, 6vw, 5rem) 0 2rem; overflow: clip; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px); background-size: 22px 22px; mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 30%, transparent 75%); }
+.hero::after { content: ""; position: absolute; z-index: -1; width: 60rem; height: 60rem; right: -25rem; top: -28rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--teal) 11%, transparent), transparent); }
+.hero .hgrid { display: grid; gap: 3rem; align-items: center; }
+@media (min-width: 64rem) { .hero .hgrid { grid-template-columns: 1fr 1.15fr; } }
+
+/* Four moves: folder tabs that jump to each part */
+.moves { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
+.moves a { position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic t go" "ic s go"; column-gap: .9rem; row-gap: .1rem; align-items: center; padding: 1rem 1rem 1rem 1.05rem; border: 1px solid var(--line-2); border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 12%, var(--surface)), var(--surface) 70%); color: var(--text); text-decoration: none; transition: translate .2s, border-color .2s, box-shadow .2s; }
+.moves a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--c); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+.moves a:hover, .moves a:focus-visible { translate: 0 -4px; border-color: color-mix(in srgb, var(--c) 65%, var(--line-2)); box-shadow: 0 16px 32px -18px color-mix(in srgb, var(--c) 65%, transparent); }
+.moves a:hover::after, .moves a:focus-visible::after { transform: scaleX(1); }
+.moves a:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.moves .ic { grid-area: ic; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 13px; background: var(--c); color: var(--chip-ink); transition: rotate .3s; }
+.moves .ic svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.moves a:hover .ic { rotate: -8deg; }
+.moves b { grid-area: t; font-size: 1.3rem; letter-spacing: -.03em; line-height: 1.15; }
+.moves span.d { grid-area: s; color: var(--muted); font-size: .88rem; line-height: 1.3; }
+.moves .go { grid-area: go; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--c) 60%, var(--line-2)); color: var(--c); transition: background .2s, color .2s, translate .2s; }
+.moves .go svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.moves a:hover .go { background: var(--c); color: var(--chip-ink); translate: 0 3px; }
+@media (prefers-reduced-motion: no-preference) { .moves a { animation: movein .6s both; } .moves a:nth-child(2) { animation-delay: .08s; } .moves a:nth-child(3) { animation-delay: .16s; } .moves a:nth-child(4) { animation-delay: .24s; } @keyframes movein { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } } }
+@media (max-width: 62rem) { .moves { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 34rem) { .moves { grid-template-columns: 1fr; } }
+.intro { display: grid; justify-items: start; gap: 1.4rem; }
+h1 { font-size: clamp(2.7rem, 7.4vw, 5rem); letter-spacing: -.055em; line-height: .92; }
+h1 .pop { position: relative; display: block; width: fit-content; background: var(--hero-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; }
+h1 .scribble { stroke-width: 6; }
+@media (prefers-reduced-motion: no-preference) { h1 .scribble path { animation: draw 1.1s .5s cubic-bezier(.6,0,.2,1) both; } }
+.lead { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.3rem); color: var(--muted); max-width: 33rem; }
+.lead b { color: var(--text); }
+.facts { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .93rem; font-weight: 600; }
+.facts li { display: inline-flex; align-items: center; gap: .35rem; }
+.facts svg, .ticks svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.art { position: relative; padding-top: 2.2rem; perspective: 1600px; }
+.art .tilt { position: relative; transform: rotateY(-11deg) rotateX(5deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.art:hover .tilt { transform: none; }
+.folder { position: absolute; top: -1.9rem; left: 1.2rem; display: flex; gap: .45rem; z-index: 0; }
+.folder i { display: block; width: clamp(3.2rem, 9vw, 5.5rem); height: 2.4rem; border-radius: 12px 12px 0 0; background: var(--c); }
+.folder i:nth-child(1) { --c: var(--teal); } .folder i:nth-child(2) { --c: var(--coral); } .folder i:nth-child(3) { --c: var(--butter); }
+.art .frame { position: relative; z-index: 1; }
+.sticker { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .85rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .45); font-size: .88rem; font-weight: 700; white-space: nowrap; animation: bob 6s ease-in-out infinite; }
+.sticker.s1 { left: -1.2rem; bottom: 14%; }
+.sticker.s2 { right: -.8rem; top: 10%; animation-delay: -3s; }
+.sticker.s3 { right: 12%; bottom: -1.3rem; animation-delay: -1.5s; }
+.switch { width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--green); position: relative; flex: none; }
+.switch::after { content: ""; position: absolute; right: 3px; top: 3px; width: calc(1.3rem - 6px); aspect-ratio: 1; border-radius: 50%; background: #fff; }
+.sticker .dotc { width: .7rem; height: .7rem; border-radius: 50%; background: var(--teal); box-shadow: 1rem 0 0 var(--coral), 2rem 0 0 var(--lav); margin-right: 2rem; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (max-width: 40rem) { .art .tilt { transform: none; } .sticker { font-size: .78rem; padding: .4rem .65rem; } .sticker.s1 { left: -.4rem; } .sticker.s2 { right: -.4rem; top: 4%; } .sticker.s3 { display: none; } }
+
+/* Ticker */
+.ticker { position: relative; margin: 2.5rem 0 0; padding: .9rem 0; background: var(--text); color: var(--bg); transform: rotate(-1.6deg); overflow: hidden; border-block: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--line); }
+.ticker .track { display: flex; width: max-content; animation: slide 48s linear infinite; }
+.ticker ul { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ticker li { display: inline-flex; align-items: center; gap: .6rem; padding: 0 1.3rem; font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; }
+.ticker li::before { content: ""; width: .7rem; height: .7rem; border-radius: 3px; background: var(--c); }
+.ticker li:nth-child(4n+1) { --c: var(--teal); } .ticker li:nth-child(4n+2) { --c: var(--coral); } .ticker li:nth-child(4n+3) { --c: var(--sky); } .ticker li:nth-child(4n) { --c: var(--butter); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* The sort: loose tabs become groups */
+.sortbox { display: grid; gap: 1.5rem; }
+@media (min-width: 60rem) { .sortbox { grid-template-columns: 1.1fr 2fr; align-items: center; gap: 3rem; } }
+.sortcopy { display: grid; gap: 1.4rem; justify-items: start; }
+.sortcopy h2 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+.sortcopy .big { font-size: clamp(1rem, 1.5vw, 1.15rem); color: var(--muted); margin: 0; }
+.ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; font-weight: 600; }
+.ticks li { display: flex; gap: .55rem; align-items: flex-start; }
+.rule { margin: 0; padding: .9rem 1.15rem 1rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); border-left: 4px solid var(--coral); font-size: clamp(1.08rem, 1.7vw, 1.25rem); font-weight: 650; line-height: 1.75; box-shadow: 0 14px 34px -20px rgb(0 0 0 / .5); }
+.rule .rl { display: block; margin-bottom: .15rem; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); line-height: 1.4; }
+.rule b { padding: .06em .5em .1em; border-radius: 7px; background: var(--c); color: var(--chip-ink); font-weight: 800; white-space: nowrap; }
+.ticks svg { margin-top: .3rem; }
+.stage { position: relative; container-type: inline-size; aspect-ratio: 2 / 1.12; border-radius: 22px; border: 1px solid var(--line-2); background: radial-gradient(var(--dot) 1.2px, transparent 1.3px) 0 0 / 18px 18px, var(--bg-2); box-shadow: var(--shadow); overflow: hidden; }
+@media (max-width: 40rem) { .stage { aspect-ratio: 4 / 5; } .chip { width: 29.5%; padding: .45em .45em; border-left-width: 3px; letter-spacing: -.01em; } }
+.stage .zone { position: absolute; top: 3%; height: 63%; width: 29%; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--c) 60%, transparent); background: color-mix(in srgb, var(--c) 9%, transparent); opacity: 0; animation: zone 10s infinite; }
+.stage .zone b { position: absolute; left: 6%; top: 3%; font-size: clamp(10px, 1.6cqw, 15px); padding: .15em .7em; border-radius: 7px; background: var(--c); color: var(--chip-ink); letter-spacing: -.01em; white-space: nowrap; }
+.stage .zone:nth-of-type(1) { left: 2%; } .stage .zone:nth-of-type(2) { left: 34.5%; } .stage .zone:nth-of-type(3) { left: 67%; }
+.stage .loose-lbl { position: absolute; left: 3%; top: 74%; font-size: clamp(10px, 1.4cqw, 13px); font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .08em; opacity: 0; animation: zone 10s infinite; }
+.chip { position: absolute; left: var(--x0); top: var(--y0); rotate: var(--r0); width: 27%; padding: .45em .7em; border-radius: 9px; font-size: clamp(10px, 1.55cqw, 15px); font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); background: var(--surface); border: 1px solid var(--line-2); border-left: 4px solid var(--line-2); box-shadow: 0 8px 18px -8px rgb(0 0 0 / .45); animation: huddle 10s infinite, tint 10s infinite; animation-delay: var(--d), var(--t); }
+/* One loop of ten seconds: loose and still, a sweep reads each tab and colours it, the tabs fly into their groups, the groups are named, a pause, and back to the mess */
+@keyframes huddle {
+  0%, 33% { left: var(--x0); top: var(--y0); rotate: var(--r0); animation-timing-function: cubic-bezier(.34,1.4,.64,1); }
+  47%, 88% { left: var(--x1); top: var(--y1); rotate: 0deg; animation-timing-function: cubic-bezier(.5,0,.75,0); }
+  100% { left: var(--x0); top: var(--y0); rotate: var(--r0); }
+}
+@keyframes tint {
+  0%, 20% { border-left-color: var(--line-2); background: var(--surface); scale: 1; }
+  24% { border-left-color: var(--c); background: color-mix(in srgb, var(--c) 28%, var(--surface)); scale: 1.06; }
+  30%, 88% { border-left-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); scale: 1; }
+  96%, 100% { border-left-color: var(--line-2); background: var(--surface); scale: 1; }
+}
+.beam { position: absolute; top: 0; bottom: 0; left: -10%; width: 9%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--teal) 38%, transparent) 60%, color-mix(in srgb, var(--teal) 70%, transparent) 96%, transparent); border-right: 2px solid color-mix(in srgb, var(--teal) 85%, transparent); animation: beam 10s infinite; }
+@keyframes beam { 0%, 17% { left: -10%; opacity: 0; } 19% { opacity: 1; } 33% { left: 101%; opacity: 1; } 35%, 100% { left: 101%; opacity: 0; } }
+.stage .zone i { position: absolute; right: 6%; top: 3%; font-style: normal; font-size: clamp(10px, 1.5cqw, 14px); font-weight: 800; padding: .15em .6em; border-radius: 999px; background: color-mix(in srgb, var(--c) 22%, var(--surface)); color: var(--text); }
+@keyframes zone { 0%, 36% { opacity: 0; scale: .94; } 47%, 86% { opacity: 1; scale: 1; } 96%, 100% { opacity: 0; scale: .96; } }
+.status { position: absolute; right: 3%; bottom: 4%; display: grid; font-size: clamp(10px, 1.5cqw, 14px); font-weight: 800; }
+.status span { grid-area: 1 / 1; justify-self: end; padding: .35em .9em; border-radius: 999px; white-space: nowrap; }
+.status .s-before { background: var(--coral); color: var(--chip-ink); animation: before 10s infinite; }
+.status .s-after { background: var(--green); color: var(--chip-ink); opacity: 0; animation: after 10s infinite; }
+@keyframes before { 0%, 36% { opacity: 1; } 42%, 92% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes after { 0%, 44% { opacity: 0; } 50%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+
+/* Commands */
+.cmd { display: grid; gap: 1.5rem; }
+@media (min-width: 60rem) { .cmd { grid-template-columns: 1.25fr 1fr; gap: 2.5rem; align-items: start; } }
+.console { border-radius: 22px; padding: clamp(1rem, 2.5vw, 1.6rem); background: linear-gradient(160deg, var(--surface-2), var(--surface)); border: 1px solid var(--line-2); box-shadow: var(--shadow); display: grid; gap: 1rem; }
+.sbox { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem; border-radius: 14px; border: 2px solid var(--accent); background: var(--bg); font: 600 clamp(1rem, 2.2vw, 1.3rem)/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent); }
+.sbox > svg { width: 1.3rem; height: 1.3rem; flex: none; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; }
+.typed { position: relative; flex: 1; height: 1.4em; }
+.typed span { position: absolute; left: 0; top: 0; width: 0; overflow: hidden; white-space: nowrap; border-right: 2px solid var(--accent); opacity: 0; animation: type 16s steps(var(--n)) infinite; animation-delay: calc(var(--i) * 4s); }
+@keyframes type { 0% { opacity: 1; width: 0; } 11% { opacity: 1; width: calc(var(--n) * 1ch + 2px); } 23% { opacity: 1; width: calc(var(--n) * 1ch + 2px); } 24%, 100% { opacity: 0; } }
+.sbox kbd { flex: none; }
+.results { display: grid; }
+.res { grid-area: 1 / 1; display: grid; align-content: start; gap: .45rem; opacity: 0; animation: res 16s infinite; animation-delay: calc(var(--i) * 4s); }
+@keyframes res { 0% { opacity: 0; translate: 0 10px; } 3%, 24% { opacity: 1; translate: 0 0; } 25%, 100% { opacity: 0; translate: 0 0; } }
+.res .rh { font-size: .85rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+.res .row { display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: .95rem; font-weight: 600; }
+.res .row i { width: 1rem; height: 1rem; border-radius: 4px; background: var(--accent); flex: none; position: relative; }
+.res .row i::after { content: ""; position: absolute; left: 32%; top: 12%; width: 28%; height: 52%; border: solid var(--accent-ink); border-width: 0 2.5px 2.5px 0; rotate: 45deg; }
+.res .row em { margin-left: auto; font-style: normal; font-size: .78rem; color: var(--coral); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.res .go { justify-self: end; margin-top: .3rem; display: inline-flex; align-items: center; gap: .4rem; font-weight: 800; font-size: .9rem; color: var(--teal); }
+.res .go::before { content: "\2192"; font-weight: 800; }
+.illus { margin: -.2rem 0 0; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.cmdlist { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.cmdlist li { padding: .9rem 1.1rem; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); animation: pick 16s infinite; animation-delay: calc(var(--i) * 4s); }
+.cmdlist code { display: block; font: 800 1.08rem/1.3 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--accent); }
+@media (prefers-color-scheme: light) { .cmdlist code { color: var(--link); } }
+.cmdlist span { color: var(--muted); font-size: .97rem; }
+@keyframes pick { 0%, 23% { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); } 25%, 100% { border-color: var(--line); box-shadow: none; } }
+.howto { margin: 1rem 0 0; color: var(--muted); font-size: .95rem; }
+
+/* Tour bento */
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.2rem; }
+.shot { grid-column: span 12; display: grid; gap: 1.2rem; align-content: start; padding: clamp(1rem, 2.4vw, 1.6rem); border-radius: 24px; background: var(--surface); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.shot::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--c); }
+.shot p { margin: .35rem 0 0; color: var(--muted); }
+.shot .txt { display: grid; gap: .55rem; justify-items: start; }
+.shot .frame { box-shadow: 0 20px 50px -24px rgb(0 0 0 / .55); transition: transform .35s; }
+.shot:hover .frame { transform: translateY(-4px) rotate(-.4deg); }
+.shot h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+@media (min-width: 52rem) { .shot.half { grid-column: span 6; } .shot.wide { grid-template-columns: 1fr 2.2fr; align-items: center; gap: 2rem; } .shot.wide h3 { font-size: clamp(1.8rem, 3vw, 2.4rem); } }
+/* The tour cards: a glow and a shine on hover, and, as each card scrolls in, its colour bar draws across, its words slide in and its picture settles from a slight zoom */
+.shot .frame { position: relative; }
+.shot .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .14) 50%, transparent 62%); translate: -120% 0; }
+.shot:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); box-shadow: 0 24px 50px -28px color-mix(in srgb, var(--c) 60%, transparent); }
+.shot { transition: border-color .3s, box-shadow .3s; }
+.shot:hover .frame::after { translate: 120% 0; transition: translate .9s ease; }
+.shot .tag { transition: transform .25s; }
+.shot:hover .tag { transform: translateY(-2px) rotate(-2deg); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shot::before { transform-origin: left; animation: bar linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
+    @keyframes bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .shot .txt > * { animation: slidein linear both; animation-timeline: view(); animation-range: entry 8% entry 60%; }
+    .shot .txt > :nth-child(2) { animation-range: entry 14% entry 66%; } .shot .txt > :nth-child(3) { animation-range: entry 20% entry 72%; }
+    @keyframes slidein { from { opacity: 0; translate: -22px 0; } to { opacity: 1; translate: 0 0; } }
+    .shot .frame img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    @keyframes settle { from { scale: 1.12; } to { scale: 1; } }
+  }
+}
+
+/* Statement */
+.statement { margin-top: clamp(4.5rem, 10vw, 8rem); padding: clamp(3rem, 7vw, 5.5rem) 0; background: radial-gradient(48rem 24rem at 88% 0%, rgb(255 217 120 / .16), transparent 70%), linear-gradient(135deg, #0c4a4d 0%, #0f3a56 55%, #12294a 100%); color: #f6f0e1; position: relative; overflow: hidden; border-block: 1px solid rgb(255 255 255 / .1); }
+.statement::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / .12) 1.3px, transparent 1.4px); background-size: 22px 22px; mask-image: linear-gradient(90deg, transparent, #000 70%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); pointer-events: none; }
+.statement .wrap { position: relative; display: grid; gap: 2rem; }
+.statement blockquote { margin: 0; font-size: clamp(2.5rem, 7.5vw, 5.6rem); font-weight: 850; letter-spacing: -.05em; line-height: .95; }
+.statement blockquote span { display: block; color: #ffd978; }
+.steps3 { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+@media (min-width: 48rem) { .steps3 { grid-template-columns: repeat(3, 1fr); } }
+.steps3 li { padding: 1rem 1.1rem; border-radius: 16px; border: 1px solid rgb(255 255 255 / .16); background: rgb(255 255 255 / .06); font-weight: 700; font-size: 1.02rem; display: flex; gap: .7rem; align-items: center; transition: transform .2s, background .2s; }
+.steps3 li:hover { transform: translateY(-3px); background: rgb(255 255 255 / .1); }
+.steps3 li svg { color: #ffd978; }
+.sugg { margin: 0; display: grid; gap: .55rem; justify-items: start; }
+.sugg .line { display: flex; align-items: center; gap: .9rem; width: min(100%, 40rem); padding: .7rem .75rem .7rem 1rem; border-radius: 16px; background: #fff6dc; color: #13233d; box-shadow: 0 22px 40px -18px rgb(0 0 0 / .6); }
+.sugg .line > svg { width: 1.35rem; height: 1.35rem; flex: none; fill: #0b7f74; }
+.sugg .what { display: grid; flex: 1; min-width: 0; line-height: 1.3; }
+.sugg .what b { font-size: 1.04rem; }
+.sugg .what small { font-size: .8rem; opacity: .75; font-weight: 600; }
+.sugg .btn { flex: none; padding: .45rem .95rem; border-radius: 10px; background: #13233d; color: #ffd978; font-weight: 800; font-size: .9rem; white-space: nowrap; }
+.sugg figcaption { font-size: .74rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: rgb(246 240 225 / .75); }
+@media (prefers-reduced-motion: no-preference) { .sugg .btn { animation: nudge 3.2s ease-in-out infinite; } }
+@keyframes nudge { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgb(19 35 61 / .45); } 85% { box-shadow: 0 0 0 7px transparent; } }
+.steps3 li svg { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* AI */
+.ai { position: relative; display: grid; gap: 2rem; padding: clamp(1.4rem, 4vw, 3rem); border-radius: 30px; border: 1.5px solid transparent; background: linear-gradient(160deg, color-mix(in srgb, var(--ai) 9%, var(--surface)), var(--surface) 55%) padding-box, var(--ai-grad) border-box; box-shadow: var(--shadow), 0 0 70px -30px color-mix(in srgb, var(--ai) 55%, transparent); overflow: hidden; }
+.ai::before { content: ""; position: absolute; inset: 0 auto auto 0; width: 9rem; height: 5px; border-radius: 0 0 4px 0; background: var(--ai-grad); pointer-events: none; }
+@media (min-width: 62rem) { .ai { grid-template-columns: 1fr 1.25fr; align-items: center; gap: 3rem; } }
+.ai-copy { position: relative; display: grid; gap: 1.2rem; justify-items: start; }
+.ai-tag { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .55rem; border-radius: 7px; background: var(--ai-grad); color: #fff; font-size: .74rem; font-weight: 800; letter-spacing: .07em; line-height: 1.5rem; flex: none; }
+.ai-tag svg { width: .85rem; height: .85rem; fill: currentColor; }
+.ai h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
+.ai h2 em { position: relative; display: inline-block; font-style: normal; color: var(--ai); padding-bottom: .1em; }
+.ai h2 .scribble { stroke: var(--ai); opacity: .8; }
+.ai-points { position: relative; display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 36rem) { .ai-points { grid-template-columns: 1fr 1fr; } }
+.ai-row { position: relative; display: grid; gap: 2rem; align-items: center; padding-top: clamp(1.5rem, 3vw, 2.2rem); border-top: 1.5px dashed var(--line-2); }
+@media (min-width: 62rem) { .ai-row { grid-column: 1 / -1; grid-template-columns: 1fr 1.15fr; gap: 3rem; } }
+/* The thread: three sites, one topic */
+.thread { width: 100%; max-width: 29rem; justify-self: center; height: auto; overflow: visible; }
+.thread text { font: 650 14.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text); }
+.thread text.s { font-size: 11px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; fill: var(--faint); }
+.thread .src rect { fill: var(--bg-2); stroke: var(--line-2); stroke-width: 1.5; }
+.thread .src .bar { fill: var(--c); stroke: none; }
+.thread .ln { fill: none; stroke: var(--ai); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 160; stroke-dashoffset: 0; }
+.thread .grp rect { fill: var(--ai); }
+.thread .grp text { fill: var(--ai-chip-ink, #1c1633); }
+.thread .grp text.gn { font-size: 16.5px; font-weight: 800; letter-spacing: -.3px; }
+.thread .grp text.s { fill: var(--ai-chip-ink, #1c1633); opacity: .78; }
+.thread .grp { transform-origin: 361px 115px; }
+@media (prefers-reduced-motion: no-preference) {
+  .thread .ln { animation: thread 6s ease-in-out infinite; }
+  .thread .grp { animation: join 6s ease-in-out infinite; }
+}
+@keyframes thread { 0%, 8% { stroke-dashoffset: 160; } 38%, 100% { stroke-dashoffset: 0; } }
+@keyframes join { 0%, 30% { scale: .9; opacity: .45; } 40%, 100% { scale: 1; opacity: 1; } }
+.ai-points li { padding: .9rem 1rem; border-radius: 14px; background: var(--ai-soft); border: 1px solid color-mix(in srgb, var(--ai) 28%, var(--line)); }
+.ai-points b { color: var(--text); }
+.ai .badges li { border-color: color-mix(in srgb, var(--ai) 45%, var(--line-2)); background: color-mix(in srgb, var(--ai) 8%, transparent); }
+.ai-points b { display: block; margin-bottom: .2rem; }
+.ai-points span { color: var(--muted); font-size: .94rem; }
+.badges { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.badges li { padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line-2); font-size: .86rem; font-weight: 700; color: var(--muted); }
+
+/* Use cases */
+.uses { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+.use { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: .9rem; padding: 1.3rem 1.3rem 1.2rem; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; transition: transform .25s, border-color .25s, box-shadow .25s; }
+.use::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c); }
+.use::after { content: ""; position: absolute; width: 11rem; height: 11rem; right: -5rem; top: -6rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 22%, transparent), transparent); pointer-events: none; }
+.use:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c) 65%, var(--line)); box-shadow: 0 18px 36px -20px color-mix(in srgb, var(--c) 55%, transparent); }
+.use h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+.use p { margin: 0; color: var(--muted); font-size: .97rem; }
+.use .go { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; margin-top: .2rem; padding: .25rem .75rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 50%, var(--line)); background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--text); font-size: .84rem; font-weight: 700; text-decoration: none; }
+.use .go svg { width: .9rem; height: .9rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.use .go:hover svg { transform: translateX(3px); }
+.use .go:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.mini-group { display: flex; flex-wrap: wrap; gap: .35rem; padding: .55rem; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.mini-group b { padding: .1rem .55rem; border-radius: 6px; background: var(--c); color: var(--chip-ink); font-size: .78rem; }
+.mini-group span { padding: .1rem .5rem; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font-size: .78rem; font-weight: 600; color: var(--muted); }
+.use .adv { display: inline-block; vertical-align: middle; margin-left: .3rem; padding: .05rem .45rem; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--sky) 55%, transparent); font-size: .66rem; font-weight: 800; color: var(--sky); text-transform: uppercase; letter-spacing: .07em; }
+
+/* Modes */
+.modes { display: grid; gap: 1.2rem; align-items: stretch; }
+@media (min-width: 52rem) { .modes { grid-template-columns: 1fr auto 1fr; } }
+.mode { padding: clamp(1.3rem, 3vw, 2rem); border-radius: 24px; background: var(--surface); border: 2px solid color-mix(in srgb, var(--c) 45%, var(--line)); display: grid; gap: 1rem; align-content: start; }
+.mode .kicker { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.mode h3 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); letter-spacing: -.04em; }
+.mode ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.mode li { display: flex; gap: .6rem; color: var(--muted); }
+.mode li svg { width: 1.15rem; height: 1.15rem; flex: none; margin-top: .3rem; fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.toggle { align-self: center; justify-self: center; display: grid; justify-items: center; gap: .7rem; text-align: center; max-width: 13rem; }
+.toggle .track { width: 5.6rem; height: 3rem; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--line-2); position: relative; }
+.toggle .track::after { content: ""; position: absolute; top: 4px; left: 4px; width: calc(3rem - 12px); aspect-ratio: 1; border-radius: 50%; background: var(--teal); animation: flip 4s ease-in-out infinite; }
+@keyframes flip { 0%, 40% { translate: 0 0; background: var(--teal); } 50%, 90% { translate: 2.6rem 0; background: var(--butter); } 100% { translate: 0 0; background: var(--teal); } }
+.toggle p { margin: 0; font-size: .92rem; color: var(--muted); font-weight: 600; }
+.swl { display: flex; gap: 1rem; font-size: .85rem; font-weight: 800; }
+.swl b { color: var(--faint); }
+@media (prefers-reduced-motion: no-preference) { .swl b:first-child { animation: lblA 4s ease-in-out infinite; } .swl b:last-child { animation: lblB 4s ease-in-out infinite; } }
+@keyframes lblA { 0%, 40% { color: var(--teal); } 50%, 90% { color: var(--faint); } 100% { color: var(--teal); } }
+@keyframes lblB { 0%, 40% { color: var(--faint); } 50%, 90% { color: var(--butter); } 100% { color: var(--faint); } }
+@media (max-width: 51.99rem) { .toggle { grid-auto-flow: column; max-width: none; gap: 1rem; } }
+.modenote { margin: 1.6rem 0 0; font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: var(--muted); }
+.modenote b { color: var(--text); }
+
+/* Extras bento */
+.extras { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); grid-auto-flow: dense; }
+.x { padding: 1.15rem 1.2rem 1.2rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: .4rem; align-content: start; }
+.x h3 { font-size: 1.05rem; }
+.x p { margin: 0; color: var(--muted); font-size: .94rem; }
+.x::before { content: ""; width: 1.8rem; height: .45rem; border-radius: 4px 4px 1px 1px; background: var(--c, var(--teal)); margin-bottom: .3rem; }
+.x:nth-child(5n+1) { --c: var(--teal); } .x:nth-child(5n+2) { --c: var(--coral); } .x:nth-child(5n+3) { --c: var(--sky); } .x:nth-child(5n+4) { --c: var(--butter); } .x:nth-child(5n) { --c: var(--sea); }
+@media (min-width: 34rem) { .x.span2 { grid-column: span 2; } }
+@media (max-width: 33.99rem) { .extras { grid-template-columns: 1fr 1fr; gap: .7rem; } .x { padding: .95rem .9rem 1rem; } .x.span2 { grid-column: 1 / -1; } .x:not(.span2) h3 { font-size: .98rem; } .x:not(.span2) p { font-size: .87rem; } }
+.x.big { background: linear-gradient(150deg, color-mix(in srgb, var(--c) 16%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+.x.big h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -.035em; }
+.keys { display: grid; gap: .45rem; margin: .5rem 0 0; padding: 0; list-style: none; }
+.keys li { display: grid; grid-template-columns: 9.2rem 1fr; align-items: center; gap: .6rem; font-size: .92rem; color: var(--muted); line-height: 1.3; }
+.keys li .k { display: flex; gap: .25rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.filters code { padding: .15rem .55rem; border-radius: 7px; background: var(--bg-2); border: 1px solid var(--line); font: 700 .86rem ui-monospace, Consolas, monospace; color: var(--text); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .45rem 0 0; padding: 0; list-style: none; }
+.chips li { padding: .12rem .6rem; border-radius: 7px; background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); font-size: .84rem; font-weight: 700; color: var(--text); }
+.undo-art { display: flex; align-items: center; gap: .6rem; margin-top: auto; padding-top: 1rem; }
+.undo-art kbd { font-size: clamp(1.6rem, 3vw, 2.2rem); padding: .3rem 1rem; border-radius: 14px; border-bottom-width: 6px; }
+.undo-art b { font-size: 1.6rem; color: var(--faint); }
+.undo-art svg { width: 3.2rem; height: 3.2rem; margin-left: auto; fill: none; stroke: var(--c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+
+/* Privacy: a compact panel with four zeros */
+.private { position: relative; display: grid; gap: 1.4rem; padding: clamp(1.2rem, 3vw, 2rem); border-radius: 26px; overflow: hidden; isolation: isolate; background: linear-gradient(135deg, color-mix(in srgb, var(--green) 14%, var(--surface)), var(--surface) 65%); border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line)); }
+.private::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(color-mix(in srgb, var(--green) 30%, transparent) 1.1px, transparent 1.2px); background-size: 20px 20px; mask-image: radial-gradient(ellipse 60% 80% at 100% 0%, #000, transparent 70%); -webkit-mask-image: radial-gradient(ellipse 60% 80% at 100% 0%, #000, transparent 70%); }
+.private::after { content: ""; position: absolute; z-index: -1; width: 24rem; height: 24rem; right: -8rem; top: -11rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--teal) 14%, transparent), transparent); }
+@media (min-width: 62rem) { .private { grid-template-columns: 1fr 1.35fr; align-items: center; gap: 1.6rem 2.4rem; } }
+.private .copy { display: grid; gap: .8rem; justify-items: start; }
+.private .copy h2 { margin: 0; font-size: clamp(1.9rem, 3.4vw, 2.5rem); }
+.private .copy p { margin: 0; color: var(--muted); font-size: .98rem; }
+.zeros { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0; }
+.zeros div { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: 16px; background: color-mix(in srgb, var(--bg) 55%, var(--surface)); border: 1px solid var(--line); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.zeros div:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--green) 60%, var(--line)); box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--green) 55%, transparent); }
+.zeros dt { flex: none; font-size: 2.8rem; font-weight: 850; line-height: 1; letter-spacing: -.06em; background: linear-gradient(180deg, var(--green), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.zeros dd { margin: 0; font-weight: 800; font-size: .95rem; line-height: 1.25; }
+.zeros dd small { display: block; margin-top: .1rem; font-weight: 500; font-size: .8rem; color: var(--muted); }
+@media (max-width: 30rem) { .zeros div { flex-direction: column; text-align: center; gap: .2rem; } }
+.ticks.row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+.ticks.row li { padding: .3rem .8rem .3rem .6rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .88rem; align-items: center; }
+.ticks.row li.strong { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); background: color-mix(in srgb, var(--green) 14%, var(--surface)); font-weight: 800; }
+.ticks.row svg { margin: 0; }
+
+/* FAQ */
+.faqhead h2 em { position: relative; display: inline-block; font-style: normal; color: var(--sky); padding-bottom: .1em; }
+.faqhead .scribble { stroke: var(--sky); }
+.faqhead .sub { max-width: 24rem; }
+.helplink { margin: 1.1rem 0 0; max-width: 24rem; font-size: .95rem; color: var(--muted); }
+.helplink a { color: var(--text); text-decoration-color: var(--sky); text-underline-offset: 3px; font-weight: 650; }
+.helplink a:hover { color: var(--sky); }
+.askcard { display: flex; align-items: center; gap: .8rem; margin-top: 1.4rem; padding: .8rem 1rem .8rem .8rem; border-radius: 18px; text-decoration: none; color: var(--text); background: linear-gradient(135deg, color-mix(in srgb, var(--sky) 14%, var(--surface)), var(--surface)); border: 1px solid color-mix(in srgb, var(--sky) 35%, var(--line)); max-width: 24rem; transition: translate .2s, border-color .2s, box-shadow .2s; }
+.askcard:hover, .askcard:focus-visible { translate: 0 -3px; border-color: var(--sky); box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--sky) 60%, transparent); }
+.askcard .seal { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--sky); color: #0d1626; }
+.askcard .seal svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.askcard .t { display: grid; min-width: 0; line-height: 1.3; }
+.askcard small { color: var(--muted); font-size: .82rem; }
+.askcard b { font-size: .98rem; overflow-wrap: anywhere; }
+.askcard .go { margin-left: auto; flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1px solid var(--line-2); transition: background .2s, color .2s; }
+.askcard .go svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.askcard:hover .go, .askcard:focus-visible .go { background: var(--sky); color: #0d1626; border-color: var(--sky); }
+
+.faq { display: grid; gap: .7rem; }
+@media (min-width: 62rem) { .sec.split { display: grid; grid-template-columns: 1fr 2.2fr; gap: 3rem; align-items: start; } .sec.split .head { position: sticky; top: 6rem; } }
+
+/* Closing */
+.closing { position: relative; margin-top: clamp(4.5rem, 10vw, 8rem); padding: clamp(2.4rem, 5vw, 3.8rem) 1.2rem clamp(1.9rem, 4vw, 2.6rem); border-radius: 30px; text-align: center; display: grid; justify-items: center; gap: .9rem; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, var(--teal)), var(--surface) 70%); border: 1px solid var(--line-2); overflow: hidden; isolation: isolate; }
+.closing::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(38rem 20rem at 50% 0%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 70%), radial-gradient(28rem 16rem at 8% 100%, color-mix(in srgb, var(--sky) 16%, transparent), transparent 70%), radial-gradient(28rem 16rem at 92% 100%, color-mix(in srgb, var(--coral) 15%, transparent), transparent 70%); pointer-events: none; }
+.closing::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(60% 70% at 50% 45%, #000, transparent); mask-image: radial-gradient(60% 70% at 50% 45%, #000, transparent); opacity: .55; pointer-events: none; }
+.closing h2 { font-size: clamp(2.3rem, 6.4vw, 4.3rem); letter-spacing: -.05em; }
+.closing h2 em { position: relative; display: inline-block; font-style: normal; color: var(--butter); padding-bottom: .1em; }
+.closing .folder { position: static; justify-content: center; }
+.closing .folder i { height: 1.1rem; width: 2.6rem; }
+.closing p { margin: 0; color: var(--muted); }
+.closing .lead { font-size: clamp(1rem, 2vw, 1.15rem); color: var(--text); opacity: .86; max-width: 30rem; text-wrap: balance; }
+.cta-wrap { position: relative; margin-top: .6rem; }
+.cta-wrap::before { content: ""; position: absolute; inset: -14px -22px; border-radius: 30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); filter: blur(10px); opacity: .7; z-index: -1; }
+.closing .cta { padding: .85rem 1.3rem .85rem 1.1rem; }
+.closing .cta strong { font-size: 1.15rem; }
+.facts { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem .6rem; }
+.facts li { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem .3rem .55rem; border-radius: 999px; border: 1px solid var(--line-2); background: color-mix(in srgb, var(--text) 5%, transparent); font-size: .92rem; }
+.facts svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: var(--teal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.closing .more { font-size: .95rem; margin-top: .4rem; }
+.closing .more a { color: var(--text); text-decoration-color: var(--teal); text-underline-offset: 3px; }
+.closing .more a:hover { color: var(--teal); }
+.drift span { position: absolute; left: var(--x); top: var(--y); z-index: -1; padding: .4em .8em; border-radius: 10px; border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); font-size: .85rem; font-weight: 600; color: var(--text); opacity: .75; white-space: nowrap; box-shadow: 0 10px 24px -14px rgb(0 0 0 / .5); rotate: -4deg; }
+.drift span:nth-child(even) { rotate: 3deg; }
+@media (max-width: 52rem) { .drift span:nth-child(n+5) { display: none; } .drift span { opacity: .5; font-size: .78rem; } }
+@media (max-width: 34rem) { .drift { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .drift span { animation: bob 7s ease-in-out infinite; animation-delay: var(--d); }
+  @keyframes bob { 50% { translate: 0 -12px; } }
+  .closing .folder i { animation: tabhop 2.6s ease-in-out infinite; }
+  .closing .folder i:nth-child(2) { animation-delay: .2s; } .closing .folder i:nth-child(3) { animation-delay: .4s; }
+  @keyframes tabhop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -7px; } }
+  .closing h2 .scribble path { animation: draw 1.1s .3s cubic-bezier(.6,0,.2,1) both; }
+  .cta-wrap::before { animation: glow 3.6s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: 1; scale: 1.06; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art .tilt { transform: none; }
+  .chip { left: var(--x1); top: var(--y1); rotate: 0deg; border-left-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+  .stage .zone, .stage .loose-lbl { opacity: 1; }
+  .status .s-before { opacity: 0; } .status .s-after { opacity: 1; }
+  .typed span:first-child { width: auto; opacity: 1; border-right: 0; }
+  .res:first-child { opacity: 1; }
+  .cmdlist li:first-child { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+}
+
+/* Light theme: small coloured labels and grey captions are darkened a little so they stay easy to read */
+@media (prefers-color-scheme: light) {
+  :root { --faint: #55637a; }
+  .tag { color: color-mix(in srgb, var(--c) 58%, #0d1626); }
+  .mode .kicker { color: color-mix(in srgb, var(--c) 68%, #0d1626); }
+}
+/* Scroll-in, only where the browser can do it without a script */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    @keyframes rise { from { opacity: 0; translate: 0 36px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Tab Huddle","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Tab group manager for Chrome. Rules written as plain sentences sort new tabs into groups, and one search box finds any tab. Free, no account, nothing leaves your computer.","url":"https://tabhuddle.github.io/","downloadUrl":"https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig","image":"https://tabhuddle.github.io/images/icon-128.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no account and no paid tier."}},{"@type":"Question","name":"What can the AI do?","acceptedAnswer":{"@type":"Answer","text":"Two things. It can group loose tabs by topic, even when they come from different sites, and it can suggest a short name for a group or for something you save to the Shelf. You see its answer first and choose what to keep, and Undo takes a grouping back."}},{"@type":"Question","name":"How does the AI work, and is it private?","acceptedAnswer":{"@type":"Answer","text":"It uses the small model built into Chrome, so it runs on your computer. It is given tab titles and site names only, never what is on a page, and nothing is sent anywhere."}},{"@type":"Question","name":"Do I have to use the AI?","acceptedAnswer":{"@type":"Answer","text":"No. It is part of Advanced mode and off until you turn it on, and everything else works without it. It needs Chrome 138 or newer on a computer that can run Chrome’s built-in model."}},{"@type":"Question","name":"Does the AI download anything?","acceptedAnswer":{"@type":"Answer","text":"Tab Huddle downloads nothing. If Chrome’s model is not on your computer yet, Chrome fetches it itself the first time you use it, and Tab Huddle shows the progress."}},{"@type":"Question","name":"What does it read, and does it send anything anywhere?","acceptedAnswer":{"@type":"Answer","text":"It reads the titles and addresses of your open tabs, to group and search them. It adds nothing to the pages you visit and does not read what is on them. It has no analytics and makes no network requests. The privacy policy has the details."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. Install it and it works."}},{"@type":"Question","name":"Does it sync between my computers?","acceptedAnswer":{"@type":"Answer","text":"Not tabs or the Shelf: they stay in your browser profile, which is how nothing leaves your computer. Rules can sync through your Chrome account if you switch that on, and you can export or import everything as a file."}},{"@type":"Question","name":"How do I move my tabs in or out?","acceptedAnswer":{"@type":"Answer","text":"Export from Settings, under Your data, or from the Shelf’s Import and export menu, as JSON, HTML or Markdown. Import a file from the same menu."}},{"@type":"Question","name":"Which browser does it need?","acceptedAnswer":{"@type":"Answer","text":"Chrome 120 or newer. The optional AI helpers need Chrome 138 or newer."}},{"@type":"Question","name":"What is the difference between Simple and Advanced?","acceptedAnswer":{"@type":"Answer","text":"Simple shows the everyday options. Advanced shows all of them, including putting a window away as a workspace and the AI helpers. You can switch at any time."}},{"@type":"Question","name":"Where do I report a problem or ask for something?","acceptedAnswer":{"@type":"Answer","text":"Write to tabhuddle@gmail.com."}}]}</script>
+</head>
+<body>
+<a class="sr skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-current="page"><img src="images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
+    <nav class="links" aria-label="Page sections"><a href="#sort">Autopilot</a><a href="#commands">Commands</a><a href="#tour">Tour</a><a href="#ai">AI</a><a href="#modes">Modes</a><a href="#faq">FAQ</a></nav>
+    <div class="more"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">More</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="help/">Help</a><a href="whats-new/">What’s new</a><a href="contact/">Contact</a><a href="privacy-policy/">Privacy</a></nav></div>
+    <a class="mini" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top" aria-labelledby="top-h">
+  <div class="wrap hgrid">
+    <div class="intro">
+      <span class="tag" style="--c:var(--teal)">Tab groups &amp; tab manager for Chrome</span>
+      <h1 id="top-h">Tabs, <span class="pop">huddle up.<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></span></h1>
+      <p class="lead">New tabs jump into the <b>right group</b> the moment they open. One search box finds anything and <b>takes orders</b>. Every project gets its own workspace.</p>
+      <a class="cta" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span><strong>Add to Chrome</strong><small>Opens the Chrome Web Store</small></span>
+      <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+      <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Free</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>No account</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Nothing leaves your computer</li></ul>
+    </div>
+    <div class="art">
+      <div class="tilt">
+        <div class="folder" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/1-overview.png" alt="Tab Huddle’s full-page view: every window, group and tab, with a suggestion line offering to group four tabs from one site" width="1280" height="800"></div>
+      </div>
+      <span class="sticker s1" aria-hidden="true"><span class="switch"></span>Autopilot on</span>
+      <span class="sticker s2" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd> search anything</span>
+      <span class="sticker s3" aria-hidden="true"><span class="dotc"></span>6 groups</span>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="track"><ul><li>Flights to Lisbon</li><li>Pull request #482</li><li>Roadmap Q4</li><li>Inbox (3)</li><li>Alfama guesthouses</li><li>Pipeline #9131</li><li>OKR tracker</li><li>Standing desks compared</li><li>Tram 28</li><li>API reference</li><li>Packing list</li><li>A survey of vector search</li><li>Team sync notes</li><li>Household budget</li></ul><ul><li>Flights to Lisbon</li><li>Pull request #482</li><li>Roadmap Q4</li><li>Inbox (3)</li><li>Alfama guesthouses</li><li>Pipeline #9131</li><li>OKR tracker</li><li>Standing desks compared</li><li>Tram 28</li><li>API reference</li><li>Packing list</li><li>A survey of vector search</li><li>Team sync notes</li><li>Household budget</li></ul></div></div>
+  <nav class="moves wrap" aria-label="What it does">
+    <a href="#sort" style="--c:var(--coral)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>Sort</b><span class="d">New tabs find their group</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+    <a href="#commands" style="--c:var(--sea)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><b>Find</b><span class="d">Search, then say what to do</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+    <a href="#shot-focus" style="--c:var(--sky)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><b>Focus</b><span class="d">Keep one group in view</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+    <a href="#shot-shelf" style="--c:var(--butter)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg></span><b>Shelve</b><span class="d">Put a project away for later</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
+  </nav>
+</section>
+
+<div class="wrap">
+  <section class="sec" id="sort" aria-labelledby="sort-h">
+    <div class="sortbox">
+      <div class="sortcopy reveal">
+        <span class="tag" style="--c:var(--coral)">Autopilot</span>
+        <h2 id="sort-h">Open a tab.<br>It finds its group.</h2>
+        <p class="rule"><span class="rl">Write a rule once, as a sentence · Advanced mode</span>Put pages in <b style="--c:var(--green)">Code</b> when its site is <b style="--c:var(--sky)">github.com</b></p>
+        <ul class="ticks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>New tabs land in their group as they open</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>See the tabs it catches before you save</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Regroup tidies what is already open</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>What fits nowhere stays put; Undo takes a Regroup back</span></li>
+        </ul>
+      </div>
+      <div class="stage reveal" role="img" aria-label="An example with made-up tabs: fourteen loose tabs move into three groups, Lisbon trip, Q4 planning and Code, and two tabs that fit nowhere stay loose">
+        <div class="zone" style="--c:var(--teal)" aria-hidden="true"><b>Lisbon trip</b><i>4</i></div><div class="zone" style="--c:var(--sky)" aria-hidden="true"><b>Q4 planning</b><i>4</i></div><div class="zone" style="--c:var(--green)" aria-hidden="true"><b>Code</b><i>4</i></div>
+        <span class="loose-lbl" aria-hidden="true">Still loose</span>
+        <span class="beam" aria-hidden="true"></span>
+        <span class="chip" style="--x0:4%;--y0:5%;--r0:-7deg;--x1:68%;--y1:17%;--c:var(--green);--d:0.0s;--t:0.05s">Pull request #482</span><span class="chip is-loose" style="--x0:37%;--y0:8%;--r0:5deg;--x1:3%;--y1:84%;--c:var(--muted);--d:0.08s;--t:0.44s">Inbox (3)</span><span class="chip" style="--x0:68%;--y0:4%;--r0:-4deg;--x1:35.5%;--y1:17%;--c:var(--sky);--d:0.16s;--t:0.82s">Roadmap Q4</span><span class="chip" style="--x0:2%;--y0:22%;--r0:6deg;--x1:3%;--y1:41%;--c:var(--teal);--d:0.24s;--t:0.02s">Tram 28</span><span class="chip" style="--x0:38%;--y0:20%;--r0:-8deg;--x1:68%;--y1:29%;--c:var(--green);--d:0.0s;--t:0.46s">Pipeline #9131</span><span class="chip" style="--x0:69%;--y0:23%;--r0:4deg;--x1:3%;--y1:29%;--c:var(--teal);--d:0.08s;--t:0.83s">Alfama guesthouses</span><span class="chip" style="--x0:6%;--y0:36%;--r0:-5deg;--x1:35.5%;--y1:29%;--c:var(--sky);--d:0.16s;--t:0.07s">OKR tracker</span><span class="chip is-loose" style="--x0:35%;--y0:38%;--r0:7deg;--x1:35.5%;--y1:84%;--c:var(--muted);--d:0.24s;--t:0.42s">Household budget</span><span class="chip" style="--x0:66%;--y0:35%;--r0:-6deg;--x1:68%;--y1:41%;--c:var(--green);--d:0.0s;--t:0.79s">Issues · billing</span><span class="chip" style="--x0:3%;--y0:53%;--r0:8deg;--x1:3%;--y1:53%;--c:var(--teal);--d:0.08s;--t:0.04s">Packing list</span><span class="chip" style="--x0:39%;--y0:52%;--r0:-4deg;--x1:68%;--y1:53%;--c:var(--green);--d:0.16s;--t:0.47s">API reference</span><span class="chip" style="--x0:70%;--y0:54%;--r0:5deg;--x1:35.5%;--y1:41%;--c:var(--sky);--d:0.24s;--t:0.84s">Team sync notes</span><span class="chip" style="--x0:36%;--y0:69%;--r0:-7deg;--x1:35.5%;--y1:53%;--c:var(--sky);--d:0.0s;--t:0.43s">Quarterly review</span><span class="chip" style="--x0:6%;--y0:70%;--r0:6deg;--x1:3%;--y1:17%;--c:var(--teal);--d:0.08s;--t:0.07s">Flights to Lisbon</span>
+        <div class="status" aria-hidden="true"><span class="s-before">14 loose tabs</span><span class="s-after">3 groups · 2 left loose</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="commands" aria-labelledby="commands-h">
+    <div class="head reveal"><span class="tag" style="--c:var(--sea)">Search box</span><h2 id="commands-h">Type it. Done.</h2><p class="sub">The search box takes orders in plain words. Anything that acts on many tabs lists them first, so you can untick any.</p></div>
+    <div class="cmd">
+      <div class="console reveal" aria-hidden="true">
+        <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="typed"><span style="--i:0;--n:16">close duplicates</span><span style="--i:1;--n:12">later lisbon</span><span style="--i:2;--n:12">group github</span><span style="--i:3;--n:12">sort by site</span></span><kbd>Enter</kbd></div>
+        <div class="results"><div class="res" style="--i:0"><span class="rh">2 extra copies, shown first</span><span class="row"><i></i>Pipeline #9131<em>copy</em></span><span class="row"><i></i>Inbox (3)<em>copy</em></span><span class="go">2 copies closed</span></div><div class="res" style="--i:1"><span class="rh">3 tabs match “lisbon”</span><span class="row"><i></i>Flights to Lisbon</span><span class="row"><i></i>Lisbon food guide</span><span class="row"><i></i>Lisbon tram map</span><span class="go">3 tabs kept for later</span></div><div class="res" style="--i:2"><span class="rh">3 tabs from github</span><span class="row"><i></i>Pull request #482</span><span class="row"><i></i>Issues · billing</span><span class="row"><i></i>Actions · deploy</span><span class="go">3 tabs, one new group</span></div><div class="res" style="--i:3"><span class="rh">Sorted by site</span><span class="row"><i></i>docs · API reference</span><span class="row"><i></i>github · Pull request #482</span><span class="row"><i></i>mail · Inbox (3)</span><span class="go">This window, sorted</span></div></div>
+        <p class="illus">Illustration with made-up tabs</p>
+      </div>
+      <div class="reveal">
+        <ul class="cmdlist"><li style="--i:0"><code>close duplicates</code><span>Close the extra copies of pages open more than once.</span></li><li style="--i:1"><code>later lisbon</code><span>Keep the Lisbon tabs for later, and close them.</span></li><li style="--i:2"><code>group github</code><span>Put every tab from a site, or with a word, in one group.</span></li><li style="--i:3"><code>sort by site</code><span>Sort this window by title, site, address or recent use.</span></li></ul>
+        <p class="howto">Open it from any page with <kbd>/</kbd> or <kbd>Ctrl</kbd><kbd>K</kbd>, or type <kbd>th</kbd> and a space in Chrome’s address bar. Type <kbd>?</kbd> to see everything it understands.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tour" aria-labelledby="tour-h">
+    <div class="head reveal"><span class="tag" style="--c:var(--teal)">Tour</span><h2 id="tour-h">Every tab gets a home.</h2><p class="sub">A full-page overview, a side panel, rules that run themselves and a Shelf for later.</p></div>
+    <div class="bento">
+      <article class="shot wide reveal" style="--c:var(--teal)"><div class="txt"><span class="tag" style="--c:var(--teal)">Overview</span><h3>The whole picture</h3><p>Every window, group and tab on one page. Drag to rearrange, fold what you are not using, and take a suggestion when one shows up.</p></div><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/1-overview.png" alt="The full-page view: six coloured tab groups, the loose tabs beside them, and a suggestion line offering to group four tabs from one site" width="1280" height="800" loading="lazy"></div></article>
+      <article class="shot half reveal" style="--c:var(--coral)"><div class="txt"><span class="tag" style="--c:var(--coral)">Autopilot</span><h3>Rules you can read</h3><p>Write “Put pages in Code when its site is …” and see the tabs it catches before you save. Part of Advanced mode.</p></div><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/2-rules.png" alt="The New rule window: put pages in the group Code when its site is forgehub.io, with the four open tabs it matches listed underneath" width="1280" height="800" loading="lazy"></div></article>
+      <article class="shot half reveal" id="shot-focus" style="--c:var(--sea)"><div class="txt"><span class="tag" style="--c:var(--sea)">Focus</span><h3>One group in view</h3><p>Everything else folds into a compact tab bar beside your page. End focus brings it all back.</p></div><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/3-side-panel.png" alt="An article open beside the side panel, where the Code group is in focus and the other groups are folded" width="1280" height="800" loading="lazy"></div></article>
+      <article class="shot half reveal" id="shot-shelf" style="--c:var(--butter)"><div class="txt"><span class="tag" style="--c:var(--butter)">Workspaces</span><h3>Projects on a shelf</h3><p>Put a window away under a name and switch projects in one click. Part of Advanced mode.</p></div><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/4-saved.png" alt="The Shelf showing three workspaces, one open here and two put away, each with a Switch button" width="1280" height="800" loading="lazy"></div></article>
+      <article class="shot half reveal" style="--c:var(--sky)"><div class="txt"><span class="tag" style="--c:var(--sky)">Search</span><h3>Find it, then group it</h3><p>One search across every window that also takes commands. Group everything it found, in a new group or one you have.</p></div><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/5-search.png" alt="Left: the list of commands the search box understands. Right: a window offering to group the six tabs a search found" width="1280" height="800" loading="lazy"></div></article>
+    </div>
+  </section>
+</div>
+
+<section class="statement" aria-labelledby="st-h">
+  <div class="wrap">
+    <h2 class="sr" id="st-h">Suggestions, never surprises</h2>
+    <blockquote class="reveal">Suggestions. <span>Never surprises.</span></blockquote>
+    <figure class="sugg reveal">
+      <div class="line" role="img" aria-label="Example of the suggestion line: 5 tabs from github.com, with one button, Group 5 tabs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span class="what" aria-hidden="true"><b>5 tabs from github.com</b></span><span class="btn" aria-hidden="true">Group 5 tabs</span></div>
+      <figcaption>An example of the suggestion line</figcaption>
+    </figure>
+    <ul class="steps3 reveal">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>One slim line says when something is worth doing</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9l5 3-5 3z"/></svg>Nothing runs until you press its button</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Not today? Hide one for a day, or switch that kind off</li>
+    </ul>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="sec" id="ai" aria-labelledby="ai-h">
+    <div class="ai reveal">
+      <div class="ai-copy">
+        <span class="ai-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>ON-DEVICE AI</span>
+        <h2 id="ai-h">Grouped by <em>meaning<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></em>, not just by site.</h2>
+        <p class="sub" style="margin:0">A flight, a guesthouse and a walking tour, from three different sites? Chrome’s built-in model sees they belong together, right on your computer.</p>
+        <ul class="badges"><li>Optional, off until you turn it on</li><li>Advanced mode</li><li>Chrome 138+</li></ul>
+      </div>
+      <div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/site-ai-topics.png" alt="The Group by topic window: three proposed groups, among them Porto weekend, with their tabs, a pencil to rename each, and the tabs that will be left ungrouped" width="1280" height="800" loading="lazy"></div>
+      <div class="ai-row">
+  <svg class="thread" viewBox="0 0 432 230" role="img" aria-label="Illustration: three tabs from different sites, Cheap flights to Porto, Guesthouses in Ribeira and Porto old town walking tour, joined into one group named Porto weekend">
+          <g class="src" style="--c:var(--coral)"><rect x="2" y="8" width="228" height="50" rx="10"/><rect class="bar" x="2" y="8" width="5" height="50" rx="2"/><text x="18" y="29" class="s">flights site</text><text x="18" y="48">Cheap flights to Porto</text></g>
+          <g class="src" style="--c:var(--sky)"><rect x="2" y="90" width="228" height="50" rx="10"/><rect class="bar" x="2" y="90" width="5" height="50" rx="2"/><text x="18" y="111" class="s">stays site</text><text x="18" y="130">Guesthouses in Ribeira</text></g>
+          <g class="src" style="--c:var(--butter)"><rect x="2" y="172" width="228" height="50" rx="10"/><rect class="bar" x="2" y="172" width="5" height="50" rx="2"/><text x="18" y="193" class="s">guides site</text><text x="18" y="212">Porto old town walking tour</text></g>
+          <path class="ln" d="M230 33C266 33 262 115 292 115"/><path class="ln" d="M230 115H292"/><path class="ln" d="M230 197C266 197 262 115 292 115"/>
+          <g class="grp"><rect x="292" y="84" width="138" height="62" rx="12"/><text x="305" y="110" class="gn">Porto weekend</text><text x="305" y="131" class="s">3 tabs, 1 group</text></g>
+        </svg>
+  <ul class="ai-points">
+        <li><b>Group by topic</b><span>Loose tabs about one trip, project or question become one group, even from different sites.</span></li>
+        <li><b>Suggest a name</b><span>A short name for a group, or a Shelf item, from its tab titles.</span></li>
+        <li><b>You decide</b><span>See the proposed groups first. Untick or rename any; Undo takes them back.</span></li>
+        <li><b>Stays on your computer</b><span>It sees tab titles and site names only, never page contents. Nothing is sent anywhere.</span></li>
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="uses" aria-labelledby="uses-h">
+    <div class="head reveal"><span class="tag" style="--c:var(--butter)">Use cases</span><h2 id="uses-h">Built for every kind of tab pile.</h2><p class="sub">Four ways to put it to work. Each one gets its own group, and the rest stays out of the way.</p></div>
+    <div class="uses">
+      <article class="use reveal" style="--c:var(--coral)"><div class="mini-group" aria-hidden="true"><b>Research</b><span>Survey</span><span>Benchmarks</span><span>Notes</span></div><h3>Deep in research</h3><p>One group per question. Focus on the one you are reading and let the rest fold away.</p><a class="go" href="#shot-focus">See Focus <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>
+      <article class="use reveal" style="--c:var(--teal)"><div class="mini-group" aria-hidden="true"><b>Lisbon</b><span>Flights</span><span>Stays</span><span>Tram 28</span></div><h3>Planning a trip</h3><p>Flights, stays and guides in one group. Keep a page for later, or snooze it until the day you need it.</p><a class="go" href="#commands">Try “later lisbon” <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>
+      <article class="use reveal" style="--c:var(--green)"><div class="mini-group" aria-hidden="true"><b>Code</b><span>PR #482</span><span>Pipeline</span><span>Docs</span></div><h3>Shipping code</h3><p>Rules drop repos, tickets and docs into their groups the moment they open.</p><a class="go" href="#sort">See Autopilot <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>
+      <article class="use reveal" style="--c:var(--sky)"><div class="mini-group" aria-hidden="true"><b>Q4 work</b><span>Roadmap</span><span>OKRs</span><span>Review</span></div><h3>Juggling projects <span class="adv">Advanced mode</span></h3><p>A workspace for each project. Switch in one click and pick up where you left off.</p><a class="go" href="#shot-shelf">See Workspaces <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></article>
+    </div>
+  </section>
+
+  <section class="sec" id="modes" aria-labelledby="modes-h">
+    <div class="head reveal"><span class="tag" style="--c:var(--teal)">Modes</span><h2 id="modes-h">Start Simple. Go Advanced.</h2><p class="sub">Two levels of detail, one switch. Flip it whenever you like.</p></div>
+    <div class="modes">
+      <article class="mode reveal" style="--c:var(--teal)"><span class="kicker">For every day</span><h3>Simple</h3><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Autopilot by site, with Regroup and Undo</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Sort, Close duplicates and Save all windows</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Focus on a group, Later and Snooze</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>A shorter menu on every tab and group</span></li></ul></article>
+      <div class="toggle reveal" aria-hidden="true"><div class="track"></div><span class="swl"><b>Simple</b><b>Advanced</b></span></div>
+      <article class="mode reveal" style="--c:var(--butter)"><span class="kicker">Everything in Simple, plus</span><h3>Advanced</h3><ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Autopilot rules written as sentences</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Workspaces: put a window away, switch in one click</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>The on-device AI helpers</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Optional backups, and every setting</span></li></ul></article>
+    </div>
+    <p class="modenote reveal"><b>Switching never changes a setting.</b> What Simple hides keeps working.</p>
+  </section>
+
+  <section class="sec" id="extras" aria-labelledby="extras-h">
+    <div class="head reveal"><span class="tag" style="--c:var(--coral)">Extras</span><h2 id="extras-h">Tricks up its sleeve.</h2><p class="sub">The bits you only notice once you depend on them.</p></div>
+    <div class="extras">
+      <article class="x big span2 reveal"><h3>Undo, one click away</h3><p>The arrow in the header, or <kbd>Ctrl</kbd><kbd>Z</kbd>, takes back the last change until the browser closes. It covers:</p><ul class="chips"><li>Closing</li><li>Ungrouping</li><li>Regrouping</li><li>Applying rules</li><li>Sorting</li><li>Snoozing</li><li>Merging</li><li>Importing</li><li>Deleting rules or saved items</li></ul><div class="undo-art" aria-hidden="true"><kbd>Ctrl</kbd><b>+</b><kbd>Z</kbd><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></div></article>
+      <article class="x big span2 reveal"><h3>Hands on the keys</h3><p>Fifteen commands you can give keys, and a cheat sheet of every key. Suggested to start:</p><ul class="keys"><li><span class="k"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>M</kbd></span><span>Open Tab Huddle</span></li><li><span class="k"><kbd>Alt</kbd><kbd>Shift</kbd><kbd>H</kbd></span><span>Group or ungroup selected tabs</span></li><li><span class="k"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>,</kbd></span><span>Regroup tabs</span></li><li><span class="k"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>.</kbd></span><span>Fold or unfold all groups</span></li></ul></article>
+      <article class="x span2 reveal"><h3>Search with filters</h3><p>Narrow any search in a few keystrokes.</p><div class="filters"><code>is:pinned</code><code>is:audio</code><code>is:dup</code><code>is:ungrouped</code><code>group:work</code><code>site:example.com</code></div></article>
+      <article class="x reveal"><h3>Tab cards</h3><p>Rest the pointer on a tab for its whole title, its address and its group.</p></article>
+      <article class="x reveal"><h3>Later and snooze</h3><p>Keep a page for another day, or have it come back by itself at a time you say.</p></article>
+      <article class="x reveal"><h3>Suspend idle tabs</h3><p>Let tabs you are not using sleep, to free memory.</p></article>
+      <article class="x reveal"><h3>Side panel and popup</h3><p>A compact tab bar beside your pages, and a quick popup from the toolbar.</p></article>
+      <article class="x reveal"><h3>Themes</h3><p>Match the system, go light or dark, or pick a background colour of your own.</p></article>
+      <article class="x reveal"><h3>Who is making noise</h3><p>A line names the tab playing sound, with a button to go straight to it.</p></article>
+      <article class="x reveal"><h3>A tab limit</h3><p>Pick a number, and the toolbar count turns amber when you pass it.</p></article>
+      <article class="x reveal"><h3>Export and import</h3><p>Everything exports to JSON, HTML or Markdown, and imports from a file.</p></article>
+      <article class="x reveal"><h3>Optional backups</h3><p>Automatic backups of your windows, off until you turn them on, kept on the Shelf.</p></article>
+      <article class="x reveal"><h3>Private windows</h3><p>Never saved, never backed up, never recorded for Undo.</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="privacy" aria-labelledby="privacy-h">
+    <div class="private reveal">
+      <div class="copy">
+        <span class="tag" style="--c:var(--green)">Privacy</span>
+        <h2 id="privacy-h">Private by design.</h2>
+        <p>Tab Huddle reads the titles and addresses of your open tabs to group and search them. That’s it. It adds nothing to the pages you visit and never reads what is on them. <a href="privacy-policy/">Read the privacy policy</a>.</p>
+      </div>
+      <dl class="zeros">
+        <div><dt>0</dt><dd>accounts<small>Nothing to sign up for</small></dd></div>
+        <div><dt>0</dt><dd>analytics<small>No tracking of any kind</small></dd></div>
+        <div><dt>0</dt><dd>network requests<small>It never phones home</small></dd></div>
+        <div><dt>0</dt><dd>scripts added to pages<small>The pages you visit stay untouched</small></dd></div>
+      </dl>
+      <ul class="ticks row"><li class="strong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Sent anywhere: nothing</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Private windows never saved</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Backups off until you turn them on</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Rule sync optional, off by default</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Export everything, any time</li></ul>
+    </div>
+  </section>
+
+  <section class="sec split" id="faq" aria-labelledby="faq-h">
+    <div class="head reveal faqhead"><span class="tag" style="--c:var(--sky)">FAQ</span><h2 id="faq-h">Questions, <em>answered.<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></em></h2><p class="sub">Short answers on cost, privacy, the on-device AI and how it all works. Tap any question to open it.</p><p class="helplink">Want every feature explained? <a href="help/">Read the Help page</a>.</p><a class="askcard" href="mailto:tabhuddle@gmail.com"><span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="t"><small>Still curious?</small><b>tabhuddle@gmail.com</b></span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
+    <div class="faq">
+      <details class="reveal"><summary><span class="qa"><span class="q">Is it free?</span><span class="peek">Yes. There is no account and no paid tier.</span></span><span class="pm" aria-hidden="true"></span></summary><p>Yes. There is no account and no paid tier.</p></details>
+      <details class="reveal"><summary><span class="ai-tag">AI</span><span class="qa"><span class="q">What can the AI do?</span><span class="peek">Two things. It can group loose tabs by topic, even when they come from different sites, and it can suggest a short name for a group or for something y…</span></span><span class="pm" aria-hidden="true"></span></summary><p>Two things. It can group loose tabs by topic, even when they come from different sites, and it can suggest a short name for a group or for something you save to the Shelf. You see its answer first and choose what to keep, and Undo takes a grouping back.</p></details>
+      <details class="reveal"><summary><span class="ai-tag">AI</span><span class="qa"><span class="q">How does the AI work, and is it private?</span><span class="peek">It uses the small model built into Chrome, so it runs on your computer. It is given tab titles and site names only, never what is on a page, and nothi…</span></span><span class="pm" aria-hidden="true"></span></summary><p>It uses the small model built into Chrome, so it runs on your computer. It is given tab titles and site names only, never what is on a page, and nothing is sent anywhere.</p></details>
+      <details class="reveal"><summary><span class="ai-tag">AI</span><span class="qa"><span class="q">Do I have to use the AI?</span><span class="peek">No. It is part of Advanced mode and off until you turn it on, and everything else works without it. It needs Chrome 138 or newer on a computer that ca…</span></span><span class="pm" aria-hidden="true"></span></summary><p>No. It is part of Advanced mode and off until you turn it on, and everything else works without it. It needs Chrome 138 or newer on a computer that can run Chrome’s built-in model.</p></details>
+      <details class="reveal"><summary><span class="ai-tag">AI</span><span class="qa"><span class="q">Does the AI download anything?</span><span class="peek">Tab Huddle downloads nothing. If Chrome’s model is not on your computer yet, Chrome fetches it itself the first time you use it, and Tab Huddle shows …</span></span><span class="pm" aria-hidden="true"></span></summary><p>Tab Huddle downloads nothing. If Chrome’s model is not on your computer yet, Chrome fetches it itself the first time you use it, and Tab Huddle shows the progress.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">What does it read, and does it send anything anywhere?</span><span class="peek">It reads the titles and addresses of your open tabs, to group and search them. It adds nothing to the pages you visit and does not read what is on the…</span></span><span class="pm" aria-hidden="true"></span></summary><p>It reads the titles and addresses of your open tabs, to group and search them. It adds nothing to the pages you visit and does not read what is on them. It has no analytics and makes no network requests. The privacy policy has the details.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">Do I need an account?</span><span class="peek">No. Install it and it works.</span></span><span class="pm" aria-hidden="true"></span></summary><p>No. Install it and it works.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">Does it sync between my computers?</span><span class="peek">Not tabs or the Shelf: they stay in your browser profile, which is how nothing leaves your computer. Rules can sync through your Chrome account if you…</span></span><span class="pm" aria-hidden="true"></span></summary><p>Not tabs or the Shelf: they stay in your browser profile, which is how nothing leaves your computer. Rules can sync through your Chrome account if you switch that on, and you can export or import everything as a file.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">How do I move my tabs in or out?</span><span class="peek">Export from Settings, under Your data, or from the Shelf’s Import and export menu, as JSON, HTML or Markdown. Import a file from the same menu.</span></span><span class="pm" aria-hidden="true"></span></summary><p>Export from Settings, under Your data, or from the Shelf’s Import and export menu, as JSON, HTML or Markdown. Import a file from the same menu.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">Which browser does it need?</span><span class="peek">Chrome 120 or newer. The optional AI helpers need Chrome 138 or newer.</span></span><span class="pm" aria-hidden="true"></span></summary><p>Chrome 120 or newer. The optional AI helpers need Chrome 138 or newer.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">What is the difference between Simple and Advanced?</span><span class="peek">Simple shows the everyday options. Advanced shows all of them, including putting a window away as a workspace and the AI helpers. You can switch at an…</span></span><span class="pm" aria-hidden="true"></span></summary><p>Simple shows the everyday options. Advanced shows all of them, including putting a window away as a workspace and the AI helpers. You can switch at any time.</p></details>
+      <details class="reveal"><summary><span class="qa"><span class="q">Where do I report a problem or ask for something?</span><span class="peek">Write to tabhuddle@gmail.com.</span></span><span class="pm" aria-hidden="true"></span></summary><p>Write to tabhuddle@gmail.com.</p></details>
+    </div>
+  </section>
+
+  <section class="closing reveal" aria-labelledby="end-h">
+    <div class="drift" aria-hidden="true"><span style="--c:var(--teal);--x:5%;--y:18%;--d:0s">Lisbon trip</span><span style="--c:var(--coral);--x:79%;--y:12%;--d:-2s">Q4 planning</span><span style="--c:var(--butter);--x:2%;--y:66%;--d:-4s">Recipes</span><span style="--c:var(--sky);--x:84%;--y:60%;--d:-1s">Research</span><span style="--c:var(--green);--x:15%;--y:86%;--d:-3s">Invoices</span><span style="--c:var(--teal);--x:72%;--y:86%;--d:-5s">Reading list</span></div>
+    <div class="folder" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h2 id="end-h">Give your tabs <em>a home.<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></em></h2>
+    <p class="lead">One click to add it, and the pile starts to make sense.</p>
+    <div class="cta-wrap"><a class="cta" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span><strong>Add to Chrome</strong><small>Opens the Chrome Web Store</small></span>
+      <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a></div>
+    <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Free</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>No account</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Nothing leaves your computer</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Chrome 120+</li></ul>
+    <p class="more">Want to look around first? <a href="help/">Read the Help</a> or <a href="whats-new/">see what’s new</a>.</p>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="tabs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="main">
+      <div class="about">
+        <a class="brand" href="#top"><img src="images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
+        <p>Tab groups &amp; tab manager for Chrome. Free, with no account, and everything stays on your computer.</p>
+      </div>
+      <div class="cols">
+      <div style="--c:var(--teal)"><strong>On this page</strong><a href="#sort">Autopilot</a><a href="#commands">Commands</a><a href="#ai">On-device AI</a><a href="#faq">FAQ</a></div>
+      <div style="--c:var(--coral)"><strong>Pages</strong><a href="help/">Help</a><a href="whats-new/">What’s new</a><a href="contact/">Contact</a></div>
+      <div style="--c:var(--butter)"><strong>Links</strong><a href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">Chrome Web Store</a><a href="privacy-policy/">Privacy policy</a><a href="mailto:tabhuddle@gmail.com">tabhuddle@gmail.com</a></div>
+      </div>
+    </div>
+    <div class="base">
+      <p>© The Tab Huddle author. All rights reserved. Tab Huddle is free to use. Chrome is a trademark of Google LLC. Tab Huddle is an independent extension and is not affiliated with Google.</p>
+      <a class="totop" href="#">Back to top<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
