@@ -274,6 +274,29 @@ footer .totop:hover svg { translate: 0 -2px; }
 .callout { margin: 0; padding: .95rem 1.15rem; border-radius: 14px; background: color-mix(in srgb, var(--c, var(--teal)) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c, var(--teal)) 30%, var(--line)); border-left: 4px solid var(--c, var(--teal)); color: var(--muted); max-width: 52rem; }
 .callout b { color: var(--text); }
 
+/* The Help page: tighter sections in one steady rhythm, cards in even rows, steps as numbered lines, and subheadings as labelled rules. */
+.hsec { container-type: inline-size; gap: .85rem; padding-bottom: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+.hsec h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); letter-spacing: -.03em; }
+.hsec > h3 { display: flex; align-items: center; gap: .8rem; margin: 1rem 0 0; color: var(--faint); font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hsec > h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.hsec .cards { gap: .75rem; grid-template-columns: 1fr; }
+@container (min-width: 32rem) { .hsec .cards, .hsec .cards.c2 { grid-template-columns: repeat(2, 1fr); } }
+@container (min-width: 46rem) { .hsec .cards:not(.c2):not(:has(> :nth-child(2):last-child)):not(:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(3, 1fr); } }
+.hsec .card { padding: .85rem 1rem .95rem; border-radius: 14px; gap: .3rem; }
+.hsec .card::before { width: 1.4rem; height: .35rem; margin-bottom: .1rem; }
+.hsec .card h3 { font-size: 1rem; }
+.hsec .card p { font-size: .92rem; line-height: 1.5; }
+.hsec .steps .card { grid-template-columns: auto 1fr; column-gap: .85rem; row-gap: .15rem; align-items: start; }
+.hsec .steps .card::before { grid-row: 1 / span 2; width: 1.9rem; height: 1.9rem; margin: 0; font-size: .92rem; }
+.hsec .steps:has(> :nth-child(3):last-child) .card { grid-template-columns: 1fr; }
+.hsec .steps:has(> :nth-child(3):last-child) .card::before { grid-row: auto; margin-bottom: .2rem; }
+.hsec .tbl { border-radius: 14px; }
+.hsec th, .hsec td { padding: .55rem .9rem; }
+.hsec .fixes { gap: .6rem; }
+.hsec .fix { padding: .8rem 1rem; border-radius: 14px; }
+.hsec .fix h3 { font-size: 1rem; }
+.hsec .fix p { font-size: .94rem; }
+
 /* Tables */
 .tbl { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -314,10 +337,18 @@ td .none { color: var(--faint); font-size: .88rem; }
 .endbox.ask .letter .seal svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .endbox.ask .letter small { color: var(--muted); font-size: .85rem; }
 .endbox.ask .letter b { font-size: 1.05rem; letter-spacing: -.01em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: 4px; }
-.endbox.ask .letter .lines { list-style: none; margin: .8rem 0 0; padding: .8rem 0 0; border-top: 1px dashed var(--line-2); width: 100%; display: grid; gap: .45rem; }
-.endbox.ask .letter .lines li { display: flex; align-items: center; gap: .5rem; font-size: .92rem; color: var(--text); opacity: .85; }
-.endbox.ask .letter .lines svg { width: .95rem; height: .95rem; flex: none; fill: none; stroke: var(--sky); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 @container (min-width: 36rem) { .endbox.ask .askgrid { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+/* A short box: one heading, one line, two buttons, and the address beside them. */
+.endbox.ask { gap: 1rem; padding: clamp(1.2rem, 3vw, 1.7rem) clamp(1.3rem, 3.5vw, 2.4rem); border-radius: 22px; }
+.endbox.ask .askgrid, .endbox.ask .copy { gap: .7rem; }
+.endbox.ask h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.endbox.ask p { font-size: 1rem; }
+.endbox.ask .btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .2rem; }
+.endbox.ask .btn { padding: .55rem 1rem; border-radius: 12px; font-size: .95rem; }
+.endbox.ask .letter { display: flex; align-items: center; gap: .85rem; padding: .9rem 1.1rem; border-radius: 16px; rotate: 0deg; box-shadow: 0 16px 36px -26px rgb(0 0 0 / .55); }
+.endbox.ask .letter .seal { flex: none; width: 2.3rem; height: 2.3rem; margin: 0; }
+.endbox.ask .letter .to { display: grid; min-width: 0; }
+@container (min-width: 36rem) { .endbox.ask .askgrid { grid-template-columns: 1fr auto; } }
 .endbox.get { position: relative; overflow: hidden; isolation: isolate; grid-template-columns: 1fr; gap: 2rem; justify-items: stretch; align-items: center; background: linear-gradient(150deg, color-mix(in srgb, var(--teal) 18%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--teal) 38%, var(--line)); }
 .endbox.get::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(26rem 16rem at 100% 0%, color-mix(in srgb, var(--butter) 16%, transparent), transparent 70%), radial-gradient(24rem 14rem at 0% 100%, color-mix(in srgb, var(--sky) 14%, transparent), transparent 70%); }
 .endbox.get::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(70% 90% at 90% 50%, #000, transparent); mask-image: radial-gradient(70% 90% at 90% 50%, #000, transparent); opacity: .5; }
@@ -337,7 +368,24 @@ td .none { color: var(--faint); font-size: .88rem; }
 .endbox.get .appcard img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .5); }
 .endbox.get .appcard b { font-size: 1.25rem; letter-spacing: -.02em; margin-top: .5rem; }
 .endbox.get .appcard span { color: var(--muted); font-size: .9rem; }
-@media (min-width: 50rem) { .endbox.get { grid-template-columns: 1.5fr 1fr; } .endbox.get .badge { display: grid; } }
+@media (min-width: 50rem) { .endbox.get { grid-template-columns: 1fr auto; } .endbox.get .badge { display: grid; } }
+/* A short banner: a heading, one line, the button and the facts beside it. */
+.endbox.get { gap: 1.5rem; margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.2rem, 3vw, 1.7rem) clamp(1.3rem, 3.5vw, 2.4rem); border-radius: 22px; }
+.endbox.get .copy { gap: .5rem; }
+.endbox.get h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.endbox.get p { font-size: 1rem; }
+.endbox.get .getrow { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.4rem; margin-top: .5rem; }
+.endbox.get .cta-wrap { margin: 0; }
+.endbox.get .cta { gap: .65rem; padding: .6rem 1rem .6rem .85rem; border-radius: 13px; }
+.endbox.get .cta svg { width: 1.35rem; height: 1.35rem; }
+.endbox.get .cta .out { width: 1rem; height: 1rem; }
+.endbox.get .cta strong { font-size: 1rem; }
+.endbox.get .cta small { display: none; }
+.endbox.get .facts { gap: .35rem .9rem; }
+.endbox.get .facts li { padding: 0; border: 0; background: none; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.endbox.get .folder i { width: 2.2rem; height: 1rem; border-radius: 8px 8px 0 0; }
+.endbox.get .appcard { padding: .9rem 1.2rem; border-radius: 18px; }
+.endbox.get .appcard img { width: 64px; height: 64px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .endbox.get .badge { animation: float 6s ease-in-out infinite; }
   @keyframes float { 50% { translate: 0 -8px; } }
@@ -364,18 +412,40 @@ td .none { color: var(--faint); font-size: .88rem; }
 .checklist li { display: flex; gap: .65rem; align-items: flex-start; padding: .7rem .95rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
 .checklist li b { color: var(--text); }
 .checklist svg { width: 1.15rem; height: 1.15rem; margin-top: .25rem; flex: none; fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The Contact page: compact, with one spacing between its parts. */
+.contact .wrap > section + section { margin-top: clamp(2rem, 4vw, 2.8rem); }
+.contact .mailcard { grid-template-columns: 1fr auto; align-items: center; gap: .6rem 2rem; padding: 1.3rem 1.7rem; border-radius: 22px; }
+.contact .mailcard .mc-text { display: grid; gap: .5rem; justify-items: start; }
+.contact .mailcard .addr { font-size: clamp(1.35rem, 3.4vw, 1.9rem); }
+@media (max-width: 40rem) { .contact .mailcard { grid-template-columns: 1fr; } }
+.chead { display: grid; justify-items: start; gap: .45rem; margin-bottom: 1rem; }
+.chead h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
+.chead p { margin: 0; color: var(--muted); }
+.contact .reasons { grid-template-columns: 1fr; gap: .75rem; }
+.contact .reasons .card { padding: .85rem 1rem .95rem; border-radius: 14px; }
+.contact .reasons .card h3 { font-size: 1rem; }
+.contact .reasons .card p { font-size: .92rem; line-height: 1.5; }
+@media (min-width: 42rem) { .contact .reasons { grid-template-columns: repeat(3, 1fr); } .contact .checklist { grid-template-columns: repeat(2, 1fr); } }
+.contact .checklist { gap: .6rem; }
+.contact .checklist li { padding: .6rem .85rem; border-radius: 12px; font-size: .94rem; line-height: 1.45; }
+.contact .endbox { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.2rem 1.7rem; border-radius: 22px; }
+.contact .endbox h2 { font-size: clamp(1.35rem, 2.8vw, 1.75rem); }
+.contact .endbox p { margin-top: .25rem; }
+.contact .endbox .btn { padding: .55rem 1rem; border-radius: 12px; font-size: .95rem; }
 .two { display: grid; gap: 2rem; }
 @media (min-width: 60rem) { .two { grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; } }
 .block { display: grid; gap: 1rem; align-content: start; justify-items: start; }
 .block h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); }
 
-/* What's new */
-.news { display: grid; gap: 1rem; grid-template-columns: repeat(12, 1fr); }
-.news .card { grid-column: span 12; }
-.news .card.big { background: linear-gradient(150deg, color-mix(in srgb, var(--c) 14%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
-.news .card.big h3 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); letter-spacing: -.03em; }
-@media (min-width: 40rem) { .news .card { grid-column: span 6; } }
-@media (min-width: 60rem) { .news .card { grid-column: span 4; } .news .card.big { grid-column: span 6; } }
+/* What's new: each kind of change has its own heading, and every card is the same size. */
+.newsgroup { display: grid; gap: 1rem; margin-bottom: clamp(2.2rem, 5vw, 3.2rem); }
+.newsgroup > .tag { justify-self: start; }
+.newsgroup > h3 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
+.news { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.news .card h4 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
+@media (min-width: 40rem) { .news { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 60rem) { .news { grid-template-columns: repeat(3, 1fr); } }
 
 /* Not found */
 .lost { min-height: 50vh; }
@@ -427,38 +497,66 @@ td .none { color: var(--faint); font-size: .88rem; }
 <div class="wrap">
   <section aria-labelledby="notes-h">
     <h2 class="sr" id="notes-h">In this update</h2>
-    <div class="news">
-      <article class="card big" style="--c:var(--sea)"><h3>Focus</h3><p>Keep one group in view and fold the rest away. End focus puts it back.</p></article>
-      <article class="card big" style="--c:var(--butter)"><h3>Workspaces <span class="adv">Advanced mode</span></h3><p>Put a window away under a name, and switch between projects in one click.</p></article>
-      <article class="card big" style="--c:var(--sky)"><h3>Type what you want</h3><p>Type “close duplicates”, “later lisbon” or “group github” in the search box. Type ? to see them all.</p></article>
-      <article class="card big" style="--c:var(--coral)"><h3>Suggestions</h3><p>One slim line above your tabs when something is worth doing, and nothing happens until you press its button.</p></article>
-      <article class="card" style="--c:var(--teal)"><h3>Group what a search found</h3><p>Put everything a search found into a new group, or into one you already have.</p></article>
-      <article class="card" style="--c:var(--butter)"><h3>Later</h3><p>Keep a page to read another day, with a time if you like.</p></article>
-      <article class="card" style="--c:var(--coral)"><h3>Sound and a tab limit</h3><p>A line names the tab playing sound, and the toolbar number turns amber above a number of tabs you choose.</p></article>
-      <article class="card" style="--c:var(--sea)"><h3>A side menu, a new icon, Themes</h3><p>A side menu names every page, alongside a new icon and a Themes page.</p></article>
-      <article class="card" style="--c:var(--teal)"><h3>Simple and Advanced</h3><p>A clearer switch, and Simple keeps shorter menus while still offering Sort.</p></article>
-      <article class="card" style="--c:var(--sky)"><h3>Tooltips and tab cards</h3><p>Hover any button or setting for a short description of what it does, and any tab for a card with its whole title, address and group.</p></article>
-      <article class="card" style="--c:var(--butter)"><h3>A new default look</h3><p>A slate-navy default look, and a side panel without the suggestion line.</p></article>
-      <article class="card" style="--c:var(--sea)"><h3>Faster, and clearer to screen readers</h3><p>Faster with hundreds of tabs open, and a search box that screen readers announce properly.</p></article>
-      <article class="card" style="--c:var(--coral)"><h3>Fixes</h3><p>Safer rule matching, Undo after switching workspaces, and more.</p></article>
+    <div class="newsgroup">
+      <span class="tag" style="--c:var(--sky)">Look and feel</span>
+      <h3>Easier to read, easier to use.</h3>
+      <div class="news">
+        <article class="card" style="--c:var(--sky)"><h4>A clearer Shelf</h4><p>Workspaces, pages for later and saved items each have a section and a colour that matches their filter, with fewer buttons and the rest under a ⋯ menu.</p></article>
+        <article class="card" style="--c:var(--sky)"><h4>A clearer Undo</h4><p>The Undo button says Undo and lights up when there is something to take back, and the top bar has more room.</p></article>
+        <article class="card" style="--c:var(--sky)"><h4>More group bar styles</h4><p>Five new looks for group names: Dusk, Pill, Underline, Edge and Minimal. The list shows a sample of each.</p></article>
+        <article class="card" style="--c:var(--sky)"><h4>A side menu, a new icon, Themes</h4><p>A side menu names every page, alongside a new icon and a Themes page.</p></article>
+        <article class="card" style="--c:var(--sky)"><h4>A new default look</h4><p>A slate-navy default look, and a side panel without the suggestion line.</p></article>
+        <article class="card" style="--c:var(--sky)"><h4>Simple and Advanced</h4><p>A clearer switch, and Simple keeps shorter menus while still offering Sort.</p></article>
+      </div>
+    </div>
+    <div class="newsgroup">
+      <span class="tag" style="--c:var(--coral)">Grouping</span>
+      <h3>Tabs find their group, and it tells you how.</h3>
+      <div class="news">
+        <article class="card" style="--c:var(--coral)"><h4>Regroup says what it did</h4><p>Regroup and Group by site tell you what they did and which tabs they left alone, with a button to include the groups you made or to change the minimum group size.</p></article>
+        <article class="card" style="--c:var(--coral)"><h4>Rules &amp; Autopilot</h4><p>The Autopilot page is now Rules &amp; Autopilot: one switch for new pages, then the steps and settings that Regroup follows too.</p></article>
+        <article class="card" style="--c:var(--coral)"><h4>Group what a search found</h4><p>Put everything a search found into a new group, or into one you already have.</p></article>
+      </div>
+    </div>
+    <div class="newsgroup">
+      <span class="tag" style="--c:var(--butter)">Ways to work</span>
+      <h3>More ways to keep a lot of tabs in hand.</h3>
+      <div class="news">
+        <article class="card" style="--c:var(--butter)"><h4>Workspaces <span class="adv">Advanced mode</span></h4><p>Put a window away under a name, and switch between projects in one click.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>Focus</h4><p>Keep one group in view and fold the rest away. End focus puts it back.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>Later</h4><p>Keep a page to read another day, with a time if you like.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>Type what you want</h4><p>Type “close duplicates”, “later lisbon” or “group github” in the search box. Type ? to see them all.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>Suggestions</h4><p>One slim line above your tabs when something is worth doing, and nothing happens until you press its button.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>Sound and a tab limit</h4><p>A line names the tab playing sound, and the toolbar number turns amber above a number of tabs you choose.</p></article>
+      </div>
+    </div>
+    <div class="newsgroup">
+      <span class="tag" style="--c:var(--sea)">Help and polish</span>
+      <h3>Answers where you need them, and a faster extension.</h3>
+      <div class="news">
+        <article class="card" style="--c:var(--sea)"><h4>A fuller Help page</h4><p>The words Tab Huddle uses, Autopilot with an example, and workspaces explained step by step. The topic you are reading is highlighted as you scroll.</p></article>
+        <article class="card" style="--c:var(--sea)"><h4>Tooltips and tab cards</h4><p>Hover any button or setting for a short description of what it does, and any tab for a card with its whole title, address and group.</p></article>
+        <article class="card" style="--c:var(--sea)"><h4>Faster, and steadier</h4><p>Faster with hundreds of tabs open, safer rule matching, Undo after switching workspaces, and a search box that screen readers announce properly.</p></article>
+      </div>
     </div>
   </section>
 
   <section class="endbox get" aria-labelledby="get-h">
     <div class="copy">
-      <span class="tag" style="--c:var(--teal)">Chrome Web Store</span>
       <h2 id="get-h">Ready to try <em>Tab Huddle?<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></em></h2>
-      <p>It takes one click to add, and there is nothing to sign up for. Everything it does stays on your computer.</p>
-      <div class="cta-wrap"><a class="cta" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">
+      <p>One click to add. Everything stays on your computer.</p>
+      <div class="getrow">
+        <div class="cta-wrap"><a class="cta" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
       <span><strong>Add to Chrome</strong><small>Opens the Chrome Web Store</small></span>
       <svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a></div>
-      <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Free</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>No account</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Needs Chrome 120 or newer</li></ul>
+        <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Free</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>No account</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Chrome 120+</li></ul>
+      </div>
     </div>
     <div class="badge" aria-hidden="true">
       <div class="folder"><i></i><i></i><i></i></div>
-      <div class="appcard"><img src="../images/icon-128.png" alt="" width="84" height="84"><b>Tab Huddle</b><span>Tab groups &amp; tab manager</span></div>
+      <div class="appcard"><img src="../images/icon-128.png" alt="" width="64" height="64"></div>
     </div>
   </section>
 </div>

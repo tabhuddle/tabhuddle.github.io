@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Help – Tab Huddle</title>
-<meta name="description" content="How to use Tab Huddle: getting started, Autopilot, search commands, Focus, workspaces, keyboard shortcuts, on-device AI, your data and troubleshooting.">
+<meta name="description" content="How to use Tab Huddle: getting started, the words it uses, Autopilot, search commands, Focus, workspaces explained step by step, keyboard shortcuts, on-device AI, your data and troubleshooting.">
 <link rel="icon" href="../images/icon-128.png">
 <link rel="canonical" href="https://tabhuddle.github.io/help/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tab Huddle">
 <meta property="og:title" content="Help – Tab Huddle">
-<meta property="og:description" content="How to use Tab Huddle: getting started, Autopilot, search commands, Focus, workspaces, keyboard shortcuts, on-device AI, your data and troubleshooting.">
+<meta property="og:description" content="How to use Tab Huddle: getting started, the words it uses, Autopilot, search commands, Focus, workspaces explained step by step, keyboard shortcuts, on-device AI, your data and troubleshooting.">
 <meta property="og:image" content="https://tabhuddle.github.io/images/1-overview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="800">
@@ -274,6 +274,29 @@ footer .totop:hover svg { translate: 0 -2px; }
 .callout { margin: 0; padding: .95rem 1.15rem; border-radius: 14px; background: color-mix(in srgb, var(--c, var(--teal)) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c, var(--teal)) 30%, var(--line)); border-left: 4px solid var(--c, var(--teal)); color: var(--muted); max-width: 52rem; }
 .callout b { color: var(--text); }
 
+/* The Help page: tighter sections in one steady rhythm, cards in even rows, steps as numbered lines, and subheadings as labelled rules. */
+.hsec { container-type: inline-size; gap: .85rem; padding-bottom: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+.hsec h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); letter-spacing: -.03em; }
+.hsec > h3 { display: flex; align-items: center; gap: .8rem; margin: 1rem 0 0; color: var(--faint); font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hsec > h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.hsec .cards { gap: .75rem; grid-template-columns: 1fr; }
+@container (min-width: 32rem) { .hsec .cards, .hsec .cards.c2 { grid-template-columns: repeat(2, 1fr); } }
+@container (min-width: 46rem) { .hsec .cards:not(.c2):not(:has(> :nth-child(2):last-child)):not(:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(3, 1fr); } }
+.hsec .card { padding: .85rem 1rem .95rem; border-radius: 14px; gap: .3rem; }
+.hsec .card::before { width: 1.4rem; height: .35rem; margin-bottom: .1rem; }
+.hsec .card h3 { font-size: 1rem; }
+.hsec .card p { font-size: .92rem; line-height: 1.5; }
+.hsec .steps .card { grid-template-columns: auto 1fr; column-gap: .85rem; row-gap: .15rem; align-items: start; }
+.hsec .steps .card::before { grid-row: 1 / span 2; width: 1.9rem; height: 1.9rem; margin: 0; font-size: .92rem; }
+.hsec .steps:has(> :nth-child(3):last-child) .card { grid-template-columns: 1fr; }
+.hsec .steps:has(> :nth-child(3):last-child) .card::before { grid-row: auto; margin-bottom: .2rem; }
+.hsec .tbl { border-radius: 14px; }
+.hsec th, .hsec td { padding: .55rem .9rem; }
+.hsec .fixes { gap: .6rem; }
+.hsec .fix { padding: .8rem 1rem; border-radius: 14px; }
+.hsec .fix h3 { font-size: 1rem; }
+.hsec .fix p { font-size: .94rem; }
+
 /* Tables */
 .tbl { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: .95rem; }
@@ -314,10 +337,18 @@ td .none { color: var(--faint); font-size: .88rem; }
 .endbox.ask .letter .seal svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .endbox.ask .letter small { color: var(--muted); font-size: .85rem; }
 .endbox.ask .letter b { font-size: 1.05rem; letter-spacing: -.01em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: 4px; }
-.endbox.ask .letter .lines { list-style: none; margin: .8rem 0 0; padding: .8rem 0 0; border-top: 1px dashed var(--line-2); width: 100%; display: grid; gap: .45rem; }
-.endbox.ask .letter .lines li { display: flex; align-items: center; gap: .5rem; font-size: .92rem; color: var(--text); opacity: .85; }
-.endbox.ask .letter .lines svg { width: .95rem; height: .95rem; flex: none; fill: none; stroke: var(--sky); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 @container (min-width: 36rem) { .endbox.ask .askgrid { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+/* A short box: one heading, one line, two buttons, and the address beside them. */
+.endbox.ask { gap: 1rem; padding: clamp(1.2rem, 3vw, 1.7rem) clamp(1.3rem, 3.5vw, 2.4rem); border-radius: 22px; }
+.endbox.ask .askgrid, .endbox.ask .copy { gap: .7rem; }
+.endbox.ask h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.endbox.ask p { font-size: 1rem; }
+.endbox.ask .btns { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .2rem; }
+.endbox.ask .btn { padding: .55rem 1rem; border-radius: 12px; font-size: .95rem; }
+.endbox.ask .letter { display: flex; align-items: center; gap: .85rem; padding: .9rem 1.1rem; border-radius: 16px; rotate: 0deg; box-shadow: 0 16px 36px -26px rgb(0 0 0 / .55); }
+.endbox.ask .letter .seal { flex: none; width: 2.3rem; height: 2.3rem; margin: 0; }
+.endbox.ask .letter .to { display: grid; min-width: 0; }
+@container (min-width: 36rem) { .endbox.ask .askgrid { grid-template-columns: 1fr auto; } }
 .endbox.get { position: relative; overflow: hidden; isolation: isolate; grid-template-columns: 1fr; gap: 2rem; justify-items: stretch; align-items: center; background: linear-gradient(150deg, color-mix(in srgb, var(--teal) 18%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--teal) 38%, var(--line)); }
 .endbox.get::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(26rem 16rem at 100% 0%, color-mix(in srgb, var(--butter) 16%, transparent), transparent 70%), radial-gradient(24rem 14rem at 0% 100%, color-mix(in srgb, var(--sky) 14%, transparent), transparent 70%); }
 .endbox.get::after { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(70% 90% at 90% 50%, #000, transparent); mask-image: radial-gradient(70% 90% at 90% 50%, #000, transparent); opacity: .5; }
@@ -337,7 +368,24 @@ td .none { color: var(--faint); font-size: .88rem; }
 .endbox.get .appcard img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .5); }
 .endbox.get .appcard b { font-size: 1.25rem; letter-spacing: -.02em; margin-top: .5rem; }
 .endbox.get .appcard span { color: var(--muted); font-size: .9rem; }
-@media (min-width: 50rem) { .endbox.get { grid-template-columns: 1.5fr 1fr; } .endbox.get .badge { display: grid; } }
+@media (min-width: 50rem) { .endbox.get { grid-template-columns: 1fr auto; } .endbox.get .badge { display: grid; } }
+/* A short banner: a heading, one line, the button and the facts beside it. */
+.endbox.get { gap: 1.5rem; margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.2rem, 3vw, 1.7rem) clamp(1.3rem, 3.5vw, 2.4rem); border-radius: 22px; }
+.endbox.get .copy { gap: .5rem; }
+.endbox.get h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.endbox.get p { font-size: 1rem; }
+.endbox.get .getrow { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.4rem; margin-top: .5rem; }
+.endbox.get .cta-wrap { margin: 0; }
+.endbox.get .cta { gap: .65rem; padding: .6rem 1rem .6rem .85rem; border-radius: 13px; }
+.endbox.get .cta svg { width: 1.35rem; height: 1.35rem; }
+.endbox.get .cta .out { width: 1rem; height: 1rem; }
+.endbox.get .cta strong { font-size: 1rem; }
+.endbox.get .cta small { display: none; }
+.endbox.get .facts { gap: .35rem .9rem; }
+.endbox.get .facts li { padding: 0; border: 0; background: none; font-size: .9rem; color: var(--muted); font-weight: 600; }
+.endbox.get .folder i { width: 2.2rem; height: 1rem; border-radius: 8px 8px 0 0; }
+.endbox.get .appcard { padding: .9rem 1.2rem; border-radius: 18px; }
+.endbox.get .appcard img { width: 64px; height: 64px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .endbox.get .badge { animation: float 6s ease-in-out infinite; }
   @keyframes float { 50% { translate: 0 -8px; } }
@@ -364,23 +412,69 @@ td .none { color: var(--faint); font-size: .88rem; }
 .checklist li { display: flex; gap: .65rem; align-items: flex-start; padding: .7rem .95rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
 .checklist li b { color: var(--text); }
 .checklist svg { width: 1.15rem; height: 1.15rem; margin-top: .25rem; flex: none; fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The Contact page: compact, with one spacing between its parts. */
+.contact .wrap > section + section { margin-top: clamp(2rem, 4vw, 2.8rem); }
+.contact .mailcard { grid-template-columns: 1fr auto; align-items: center; gap: .6rem 2rem; padding: 1.3rem 1.7rem; border-radius: 22px; }
+.contact .mailcard .mc-text { display: grid; gap: .5rem; justify-items: start; }
+.contact .mailcard .addr { font-size: clamp(1.35rem, 3.4vw, 1.9rem); }
+@media (max-width: 40rem) { .contact .mailcard { grid-template-columns: 1fr; } }
+.chead { display: grid; justify-items: start; gap: .45rem; margin-bottom: 1rem; }
+.chead h2 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
+.chead p { margin: 0; color: var(--muted); }
+.contact .reasons { grid-template-columns: 1fr; gap: .75rem; }
+.contact .reasons .card { padding: .85rem 1rem .95rem; border-radius: 14px; }
+.contact .reasons .card h3 { font-size: 1rem; }
+.contact .reasons .card p { font-size: .92rem; line-height: 1.5; }
+@media (min-width: 42rem) { .contact .reasons { grid-template-columns: repeat(3, 1fr); } .contact .checklist { grid-template-columns: repeat(2, 1fr); } }
+.contact .checklist { gap: .6rem; }
+.contact .checklist li { padding: .6rem .85rem; border-radius: 12px; font-size: .94rem; line-height: 1.45; }
+.contact .endbox { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.2rem 1.7rem; border-radius: 22px; }
+.contact .endbox h2 { font-size: clamp(1.35rem, 2.8vw, 1.75rem); }
+.contact .endbox p { margin-top: .25rem; }
+.contact .endbox .btn { padding: .55rem 1rem; border-radius: 12px; font-size: .95rem; }
 .two { display: grid; gap: 2rem; }
 @media (min-width: 60rem) { .two { grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; } }
 .block { display: grid; gap: 1rem; align-content: start; justify-items: start; }
 .block h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); }
 
-/* What's new */
-.news { display: grid; gap: 1rem; grid-template-columns: repeat(12, 1fr); }
-.news .card { grid-column: span 12; }
-.news .card.big { background: linear-gradient(150deg, color-mix(in srgb, var(--c) 14%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
-.news .card.big h3 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); letter-spacing: -.03em; }
-@media (min-width: 40rem) { .news .card { grid-column: span 6; } }
-@media (min-width: 60rem) { .news .card { grid-column: span 4; } .news .card.big { grid-column: span 6; } }
+/* What's new: each kind of change has its own heading, and every card is the same size. */
+.newsgroup { display: grid; gap: 1rem; margin-bottom: clamp(2.2rem, 5vw, 3.2rem); }
+.newsgroup > .tag { justify-self: start; }
+.newsgroup > h3 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
+.news { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.news .card h4 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
+@media (min-width: 40rem) { .news { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 60rem) { .news { grid-template-columns: repeat(3, 1fr); } }
 
 /* Not found */
 .lost { min-height: 50vh; }
 .lost .code { font: 850 clamp(4rem, 14vw, 8rem)/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 2px var(--line-2); }
 
+@keyframes toc-on { from, to { color: var(--text); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: inset 3px 0 0 var(--c); } }
+@supports (animation-timeline: view()) {
+  .layout { timeline-scope: --s-start, --s-words, --s-groups, --s-search, --s-focus, --s-shelf, --s-keys, --s-ai, --s-data, --s-trouble; }
+  #start.hsec { view-timeline: --s-start block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#start"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-start; animation-range: cover 0% cover 100%; }
+  #words.hsec { view-timeline: --s-words block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#words"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-words; animation-range: cover 0% cover 100%; }
+  #groups.hsec { view-timeline: --s-groups block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#groups"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-groups; animation-range: cover 0% cover 100%; }
+  #search.hsec { view-timeline: --s-search block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#search"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-search; animation-range: cover 0% cover 100%; }
+  #focus.hsec { view-timeline: --s-focus block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#focus"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-focus; animation-range: cover 0% cover 100%; }
+  #shelf.hsec { view-timeline: --s-shelf block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#shelf"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-shelf; animation-range: cover 0% cover 100%; }
+  #keys.hsec { view-timeline: --s-keys block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#keys"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-keys; animation-range: cover 0% cover 100%; }
+  #ai.hsec { view-timeline: --s-ai block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#ai"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-ai; animation-range: cover 0% cover 100%; }
+  #data.hsec { view-timeline: --s-data block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#data"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-data; animation-range: cover 0% cover 100%; }
+  #trouble.hsec { view-timeline: --s-trouble block; view-timeline-inset: 20% 50%; }
+  .toc a[href="#trouble"] { animation-name: toc-on; animation-timing-function: linear; animation-timeline: --s-trouble; animation-range: cover 0% cover 100%; animation-fill-mode: forwards; }
+}
 /* Light theme: small coloured labels and grey captions are darkened a little so they stay easy to read */
 @media (prefers-color-scheme: light) {
   :root { --faint: #55637a; }
@@ -427,7 +521,7 @@ td .none { color: var(--faint); font-size: .88rem; }
   <div class="layout">
     <nav class="toc" aria-label="On this page">
       <b>On this page</b>
-      <ol><li><a href="#start" style="--c:var(--teal)">Getting started</a></li><li><a href="#groups" style="--c:var(--coral)">Groups &amp; Autopilot</a></li><li><a href="#search" style="--c:var(--sea)">Search box &amp; commands</a></li><li><a href="#focus" style="--c:var(--sky)">Focus, Later &amp; Snooze</a></li><li><a href="#shelf" style="--c:var(--butter)">Workspaces &amp; the Shelf</a></li><li><a href="#keys" style="--c:var(--teal)">Keyboard shortcuts</a></li><li><a href="#ai" style="--c:var(--sea)">On-device AI</a></li><li><a href="#data" style="--c:var(--green)">Your data</a></li><li><a href="#trouble" style="--c:var(--coral)">Troubleshooting</a></li></ol>
+      <ol><li><a href="#start" style="--c:var(--teal)">Getting started</a></li><li><a href="#words" style="--c:var(--sky)">Key words</a></li><li><a href="#groups" style="--c:var(--coral)">Groups &amp; Autopilot</a></li><li><a href="#search" style="--c:var(--sea)">Search box &amp; commands</a></li><li><a href="#focus" style="--c:var(--sky)">Focus, Later &amp; Snooze</a></li><li><a href="#shelf" style="--c:var(--butter)">Workspaces &amp; the Shelf</a></li><li><a href="#keys" style="--c:var(--teal)">Keyboard shortcuts</a></li><li><a href="#ai" style="--c:var(--sea)">On-device AI</a></li><li><a href="#data" style="--c:var(--green)">Your data</a></li><li><a href="#trouble" style="--c:var(--coral)">Troubleshooting</a></li></ol>
     </nav>
     <div>
       <section class="hsec prose" id="start" aria-labelledby="start-h">
@@ -443,26 +537,55 @@ td .none { color: var(--faint); font-size: .88rem; }
         <div class="cards">
           <div class="card"><h3>Popup</h3><p>Click the toolbar icon for a quick popup, to search and switch tabs.</p></div>
           <div class="card"><h3>Side panel</h3><p>A compact tab bar beside your pages: search, your groups as coloured bars, the tabs inside them and a New tab button.</p></div>
-          <div class="card"><h3>Full page</h3><p>Everything in its own tab: every window, group and tab, plus the Shelf, Autopilot, Settings, Themes, Keys and Help. <b>Open full page</b> is at the top of the popup.</p></div>
+          <div class="card"><h3>Full page</h3><p>Everything in its own tab: every window, group and tab, plus the Shelf, Rules &amp; Autopilot, Tidy up, Settings, Themes, Keys and Help. <b>Open full page</b> is at the top of the popup; if it is already open, Tab Huddle switches to it instead of opening another.</p></div>
         </div>
         <p>To make the toolbar icon open the side panel instead, go to <b>Settings → Where Tab Huddle appears → Clicking the toolbar icon opens</b>.</p>
         <h3>Simple or Advanced</h3>
         <p><b>Simple</b>, where new installs start, shows the everyday options. <b>Advanced</b> shows all of them, including rules written as sentences, putting a window away as a workspace, and the on-device AI helpers. Switch with the <b>Mode</b> box at the top of the menu on the left, or in the <b>⋯</b> menu of the side panel. Switching never changes a setting, and what Simple hides keeps working.</p>
       </section>
 
+      <section class="hsec prose" id="words" aria-labelledby="words-h">
+        <span class="tag" style="--c:var(--sky)">Key words</span>
+        <h2 id="words-h">The words Tab Huddle uses.</h2>
+        <p>A few names come up all over the extension. Here is what each one means, in plain words, and where to find it.</p>
+        <div class="cards c2">
+          <div class="card"><h3>Group</h3><p>Chrome’s own coloured, named bundle of tabs. Tab Huddle makes, names and tidies them for you. Groups live inside one window.</p></div>
+          <div class="card"><h3>Autopilot</h3><p>The switch that puts each <em>new</em> page in a group as it opens. It does not touch tabs that are already open.</p></div>
+          <div class="card"><h3>Rule <span class="adv">Advanced mode</span></h3><p>One sentence that says where a kind of page goes, such as “Put pages in Code when its site is github.com”. Rules are tried before anything else.</p></div>
+          <div class="card"><h3>Regroup</h3><p>A button that does for the tabs <em>already open</em> what Autopilot does for new ones. It follows the same steps and then tells you what it did and what it left alone.</p></div>
+          <div class="card"><h3>Shelf</h3><p>The page where everything you put away waits: workspaces, saved windows and groups, pages kept for later, and backups. Things on the Shelf are not open, so they use no memory.</p></div>
+          <div class="card"><h3>Workspace <span class="adv">Advanced mode</span></h3><p>A whole window put away under a name, with its groups, so you can come back to the project later as you left it. <a href="#workspaces">Explained below</a>.</p></div>
+          <div class="card"><h3>Saved</h3><p>A copy of a group, a window or every window, kept on the Shelf while the originals stay open. Open it again whenever you like.</p></div>
+          <div class="card"><h3>Later and Snooze</h3><p>Later closes a page and keeps it in a queue for another day. Snooze is Later with a time, and the page comes back by itself.</p></div>
+          <div class="card"><h3>Focus</h3><p>A way to work on one group: the others fold away and nothing is closed. End focus puts it all back.</p></div>
+          <div class="card"><h3>Backup</h3><p>An automatic copy of your windows, made only when something changed. Off until you turn it on.</p></div>
+          <div class="card"><h3>Tidy up</h3><p>A page that finds duplicate tabs and tabs you have not visited for a while, and has quick tools such as <b>Suspend other tabs</b>, which frees memory (a suspended tab loads again when you click it), and <b>Merge all windows</b>.</p></div>
+          <div class="card"><h3>Simple and Advanced</h3><p>Simple shows the everyday options. Advanced adds the rest, such as rules, workspaces and AI. Switching changes no setting.</p></div>
+        </div>
+      </section>
+
       <section class="hsec prose" id="groups" aria-labelledby="groups-h">
         <span class="tag" style="--c:var(--coral)">Groups &amp; Autopilot</span>
         <h2 id="groups-h">Groups that sort themselves.</h2>
-        <p><b>Autopilot</b> places each new page in its group as it opens: by your rules first, then, if you choose, by its site. The Autopilot page has one master switch and shows the steps a page takes, in order, so you can see why a tab went where it did.</p>
+        <p><b>Autopilot</b> places each new page in its group as it opens: by your rules first, then, if you choose, by its site. The Rules &amp; Autopilot page holds the Autopilot switch and shows the steps a page takes, in order, so you can see why a tab went where it did. Regroup follows the same steps for the tabs already open, whether Autopilot is on or off.</p>
+        <div style="margin:1.4rem 0"><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="../images/site-autopilot.png" alt="The Rules &amp; Autopilot page: the Autopilot switch for new pages, then the steps a page takes to find its group: your rules, its site, enough tabs, and the rest" width="1280" height="800" loading="lazy"></div></div>
         <div class="cards">
           <div class="card"><h3>Rules you can read <span class="adv">Advanced mode</span></h3><p>Write a rule as a sentence, such as “Put pages in Code when its site is github.com”. The open tabs it would catch are listed before you save.</p></div>
-          <div class="card"><h3>Regroup</h3><p>Brings the tabs already open in line with your rules and settings. It sits at the top, beside Undo; in the side panel it is in the <b>⋯</b> menu. Its arrow offers this window or all windows, grouping by site just this once, and ungrouping.</p></div>
+          <div class="card"><h3>Regroup</h3><p>Brings the tabs already open in line with your rules and settings. It sits at the top, beside Undo; in the side panel it is in the <b>⋯</b> menu. Its arrow offers this window or all windows, grouping by site just this once, and ungrouping. Afterwards it says what it did and what it left alone.</p></div>
           <div class="card"><h3>Undo</h3><p>Press <kbd>Ctrl</kbd><kbd>Z</kbd>, or the arrow in the header, to take back the last change, until the browser closes.</p></div>
         </div>
+        <h3>An example, step by step</h3>
+        <p>You open a page on <code>github.com</code>. Tab Huddle works through these steps, in this order:</p>
+        <ol class="cards steps">
+          <li class="card"><h3>Your rules</h3><p>A rule says “Put pages in Code when its site is github.com”. The page joins <b>Code</b>, and that is that.</p></li>
+          <li class="card"><h3>Its site</h3><p>No rule fits, and grouping by site is on. The page joins a group named after its site, such as <b>github.com</b>.</p></li>
+          <li class="card"><h3>Enough tabs</h3><p>A brand-new group waits until <b>Tabs needed for a new group</b> pages belong together. Until then the page stays loose. Joining a group that already exists is always allowed.</p></li>
+          <li class="card"><h3>The rest</h3><p>If <b>Gather leftover tabs</b> is on, tabs with no group of their own wait together in one group at the end.</p></li>
+        </ol>
         <p>Undo covers closing, ungrouping, regrouping, applying rules, sorting, snoozing, merging, importing and deleting rules or saved items. Grouping that happens by itself as pages open is not recorded, and Undo reverses only that one change: whatever you did afterwards stays.</p>
         <ul>
-          <li>Groups you named yourself are left as they are by Regroup, unless <b>Let rules move tabs out of groups I made</b> is on.</li>
-          <li>A new group can wait until enough tabs belong together: set <b>Tabs needed for a new group</b> on the Autopilot page. A tab can always join a group that already exists.</li>
+          <li>Groups you named yourself are left as they are by Regroup and by grouping by site, unless <b>Let rules move tabs out of groups I made</b> is on. The message afterwards says how many tabs were left, and its <b>Regroup those too</b> or <b>Group those too</b> button includes them this once. Undo takes it back.</li>
+          <li>A new group can wait until enough tabs belong together: set <b>Tabs needed for a new group</b> on the Rules &amp; Autopilot page. A tab can always join a group that already exists.</li>
           <li>Pinned tabs are never grouped automatically.</li>
         </ul>
       </section>
@@ -524,13 +647,51 @@ td .none { color: var(--faint); font-size: .88rem; }
           <div class="card"><h3>Switch</h3><p>Brings a workspace back whole in place of the window you are in, which is put away first. Undo reverses the whole switch.</p></div>
           <div class="card"><h3>Save and restore</h3><p>Save a group, a window or every window to the Shelf, and restore it when you need it.</p></div>
         </div>
-        <p class="callout" style="--c:var(--butter)"><b>Backups are off by default.</b> To turn them on, open the Autopilot page and pick how often under <b>Backups</b>, from every 5 minutes to once a day. A backup is only made when something changed, waits on the Shelf, and runs only while Chrome is open.</p>
+        <h3 id="workspaces">Workspaces, explained</h3>
+        <p>Say you are working on Q4 planning: one window, twelve tabs, three groups. Then something urgent comes up and you want a clean window for it, without losing any of that. Put the window away as a workspace. The tabs close, so they stop using memory, and the whole window waits on the Shelf under the name you gave it. Come back to it any time and it opens again as it was, groups and all.</p>
+        <ol class="cards steps">
+          <li class="card"><h3>Switch to Advanced</h3><p>Putting a window away is part of Advanced mode.</p></li>
+          <li class="card"><h3>Put the window away</h3><p>On the Shelf press <b>Put this window away</b>, or type <code>put this window away as Q4 planning</code> in the search box. You are asked to confirm, and the message says how many tabs go.</p></li>
+          <li class="card"><h3>It waits on the Shelf</h3><p>The window closes and the workspace appears under <b>Workspaces</b>, marked <b>Away</b>.</p></li>
+          <li class="card"><h3>Switch to it</h3><p>Press <b>Switch</b>. The window you are in is put away first, so nothing is lost, and the workspace opens in its place. <b>Undo</b> reverses the whole switch.</p></li>
+        </ol>
+        <h3>What its label says</h3>
+        <div class="tbl"><table>
+          <thead><tr><th scope="col">Label</th><th scope="col">Meaning</th><th scope="col">The button</th></tr></thead>
+          <tbody>
+            <tr><td><b>Away</b> and a time</td><td>Its tabs are closed. It waits on the Shelf. The time is when you last used it.</td><td><b>Switch</b> opens it in place of this window.</td></tr>
+            <tr><td><b>Open here</b></td><td>It is the window you are in now.</td><td><b>Put away</b> keeps it and closes the tabs.</td></tr>
+            <tr><td><b>Open in window&nbsp;2</b></td><td>It is open in another window.</td><td><b>Go to</b> takes you to that window.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Good to know</h3>
+        <ul>
+          <li><b>It keeps itself up to date.</b> While a workspace is open, a moment after you change its tabs, the Shelf copy is brought up to date. Closing the window saves its last state. Closing every tab does not delete the workspace.</li>
+          <li><b>Pinned tabs stay.</b> Putting a window away leaves its pinned tabs where they are, and private windows are never put away.</li>
+          <li><b>A workspace opens in one window only.</b> If it is already open somewhere, Switch takes you to that window instead of opening a copy.</li>
+          <li><b>Switching from a plain window.</b> If the window you are in is not a workspace yet, its tabs are put away first as a new workspace with a name made for you; when there are more than three tabs you are asked first, and can choose <b>Open in a new window instead</b>.</li>
+          <li><b>Keep this window and open another.</b> <kbd>Shift</kbd>+Switch, or <b>Open in new window</b> in the item’s menu, opens the workspace in a window of its own and changes nothing else.</li>
+          <li><b>Big ones open fast.</b> With <b>Load restored tabs only when I visit them</b> on (it is by default), pages load when you click their tab. Past 100 tabs you are asked before it opens.</li>
+          <li><b>After Chrome restarts</b> the windows it brings back are tied to their workspaces again by the pages they hold.</li>
+        </ul>
+        <h3>Which one do I want?</h3>
+        <div class="tbl"><table>
+          <thead><tr><th scope="col">You want to…</th><th scope="col">Use</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Read a page another day</td><td><b>Later</b></td><td>The tab closes and the page waits in one queue. <b>Snooze</b> adds a time, and it comes back by itself.</td></tr>
+            <tr><td>Park a project and return to it as it was <span class="adv">Advanced mode</span></td><td><b>Workspace</b></td><td>The window closes, groups and all. When it is open, the Shelf copy keeps up to date.</td></tr>
+            <tr><td>Keep a copy, and leave everything open</td><td><b>Save</b> a group, a window or all windows</td><td>A copy goes on the Shelf. The originals stay as they are, and the copy does not change later.</td></tr>
+            <tr><td>Be safe against a crash or a slip</td><td><b>Backups</b></td><td>Automatic copies of your windows, made only when something changed. They are off until you turn them on.</td></tr>
+            <tr><td>Concentrate on one group</td><td><b>Focus</b></td><td>The other groups fold. Nothing closes, and End focus puts it back.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="callout" style="--c:var(--butter)"><b>Backups are off by default.</b> To turn them on, open the Rules &amp; Autopilot page and pick how often under <b>Backups</b>, from every 5 minutes to once a day. A backup is only made when something changed, waits on the Shelf, and runs only while Chrome is open.</p>
       </section>
 
       <section class="hsec prose" id="keys" aria-labelledby="keys-h">
         <span class="tag" style="--c:var(--teal)">Keyboard shortcuts</span>
         <h2 id="keys-h">Keys for everything.</h2>
-        <p>Fifteen commands can have keys. Chrome lets an extension suggest only four; give keys to the rest yourself on Chrome’s shortcuts page, <code>chrome://extensions/shortcuts</code> (paste it into the address bar). On a Mac, <kbd>Ctrl</kbd> is <kbd>Cmd</kbd>.</p>
+        <p>Fifteen commands can have keys. Chrome lets an extension suggest only four; give keys to the rest yourself on Chrome’s shortcuts page, <code>chrome://extensions/shortcuts</code> (paste it into the address bar). On a Mac, <kbd>Ctrl</kbd> is <kbd>Cmd</kbd>. When a key regroups, the toolbar icon shows a ✓ if it changed something, an <b>i</b> if some tabs were left alone, or = if there was nothing to do, and hovering it says what happened.</p>
         <div class="tbl"><table>
           <thead><tr><th scope="col">Command</th><th scope="col">Suggested keys</th></tr></thead>
           <tbody>
@@ -575,7 +736,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <h2 id="data-h">Your tabs stay yours.</h2>
         <ul>
           <li>Everything stays in your Chrome profile, on your computer. There is no account, no analytics and no network requests.</li>
-          <li><b>Export:</b> Settings → Your data → <b>Export full backup</b>, or the Shelf’s Import and export menu, as JSON, HTML or Markdown.</li>
+          <li><b>Export:</b> Settings → Your data → <b>Export full backup</b>, or the Shelf’s ⋯ menu under Export, as JSON, HTML or Markdown.</li>
           <li><b>Import:</b> <b>Import a file…</b> adds the rules and saved items in a Tab Huddle backup to what you already have.</li>
           <li>Private windows are never saved, backed up or recorded for Undo.</li>
           <li>Tabs and the Shelf never sync between computers. Rules can sync through your Chrome account if you turn that on; it is off by default.</li>
@@ -591,7 +752,8 @@ td .none { color: var(--faint); font-size: .88rem; }
         <div class="fixes">
           <article class="fix"><h3>A shortcut does nothing</h3><p>Open <code>chrome://extensions/shortcuts</code> and check that the key is set for Tab Huddle. Chrome does not give a key to an extension when another one already holds it, so pick a different key.</p></article>
           <article class="fix"><h3>The AI option is missing</h3><p>It is part of Advanced mode: switch, then look in Settings under On-device AI. It needs Chrome 138 or newer and a computer that can run Chrome’s model; when it cannot run, the card says why.</p></article>
-          <article class="fix"><h3>New tabs are not grouping</h3><p>Check that Autopilot’s switch is on, and that a rule or grouping by site applies to the page. A new group may be waiting for more tabs (Tabs needed for a new group), and pinned tabs stay loose. For tabs that were already open, press Regroup.</p></article>
+          <article class="fix"><h3>Regroup left some tabs alone</h3><p>Read the message it shows: it says why. Tabs in groups you made are left as they are (its <b>Regroup those too</b> button includes them), a group waits until enough tabs belong in it (<b>Change the minimum</b> opens that setting), and some tabs have no rule or site to group by.</p></article>
+          <article class="fix"><h3>New tabs are not grouping</h3><p>On the Rules &amp; Autopilot page, check that Autopilot’s switch is on, and that a rule or grouping by site applies to the page. A new group may be waiting for more tabs (Tabs needed for a new group), and pinned tabs stay loose. For tabs that were already open, press Regroup.</p></article>
           <article class="fix"><h3>A command says it needs Advanced mode</h3><p>Pin, mute and put away are part of Advanced mode. Switch with the Mode box, and switch back whenever you like.</p></article>
           <article class="fix"><h3>A snoozed tab came back late</h3><p>Snoozes and backups run only while Chrome is open. One that came due while it was closed is handled at the next start.</p></article>
           <article class="fix"><h3>Sending support details</h3><p>On the Help page in Tab Huddle, under <b>Reporting a problem?</b>, press <b>Download support details</b>. The file holds the Tab Huddle version, your browser, your settings, your shortcut keys and how many windows, tabs, groups, rules and saved items you have. It holds no page titles, addresses or names. Attach it to your email.</p></article>
@@ -601,16 +763,13 @@ td .none { color: var(--faint); font-size: .88rem; }
       <aside class="endbox ask" aria-labelledby="more-h">
        <div class="askgrid">
         <div class="copy">
-          <span class="tag" style="--c:var(--sky)">Support</span>
-          <h2 id="more-h">Still stuck? <em>Write to us.<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></em></h2>
-          <p>Most answers are on this page and in the FAQ on the home page. If yours is not there, send a message and say what happened.</p>
+          <h2 id="more-h">Still stuck? <em>Write to us.</em></h2>
+          <p>Most answers are here or in the FAQ. If not, say what you did, what you expected and what happened instead.</p>
           <div class="btns"><a class="btn" href="../contact/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Contact</a><a class="btn ghost" href="../#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Read the FAQ</a></div>
         </div>
         <a class="letter" href="mailto:tabhuddle@gmail.com">
           <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <small>Write to</small>
-          <b>tabhuddle@gmail.com</b>
-          <ul class="lines"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>What you did</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>What you expected</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>What happened instead</li></ul>
+          <span class="to"><small>Write to</small><b>tabhuddle@gmail.com</b></span>
         </a>
        </div>
       </aside>
