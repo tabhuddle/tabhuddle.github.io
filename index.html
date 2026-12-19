@@ -217,6 +217,35 @@ footer .totop:hover svg { translate: 0 -2px; }
 /* The third dot on the hero's group-count sticker */
 :root { --lav: #b8a9e8; }
 @media (prefers-color-scheme: light) { :root { --lav: #7a68c4; } }
+@supports (animation-timeline: view()) {
+  body { timeline-scope: --sp-sort, --sp-commands, --sp-tour, --sp-ai, --sp-modes, --sp-faq; }
+  #sort { view-timeline: --sp-sort block; view-timeline-inset: 38% 56%; }
+  .links a[href="#sort"], .links a[href="#sort"]::after { animation-timing-function: linear; animation-timeline: --sp-sort; animation-range: cover; }
+  .links a[href="#sort"] { animation-name: spy; }
+  .links a[href="#sort"]::after { animation-name: spyline; }
+  #commands { view-timeline: --sp-commands block; view-timeline-inset: 38% 56%; }
+  .links a[href="#commands"], .links a[href="#commands"]::after { animation-timing-function: linear; animation-timeline: --sp-commands; animation-range: cover; }
+  .links a[href="#commands"] { animation-name: spy; }
+  .links a[href="#commands"]::after { animation-name: spyline; }
+  #tour { view-timeline: --sp-tour block; view-timeline-inset: 38% 56%; }
+  .links a[href="#tour"], .links a[href="#tour"]::after { animation-timing-function: linear; animation-timeline: --sp-tour; animation-range: cover; }
+  .links a[href="#tour"] { animation-name: spy; }
+  .links a[href="#tour"]::after { animation-name: spyline; }
+  #ai { view-timeline: --sp-ai block; view-timeline-inset: 38% 56%; }
+  .links a[href="#ai"], .links a[href="#ai"]::after { animation-timing-function: linear; animation-timeline: --sp-ai; animation-range: cover; }
+  .links a[href="#ai"] { animation-name: spy; }
+  .links a[href="#ai"]::after { animation-name: spyline; }
+  #modes { view-timeline: --sp-modes block; view-timeline-inset: 38% 56%; }
+  .links a[href="#modes"], .links a[href="#modes"]::after { animation-timing-function: linear; animation-timeline: --sp-modes; animation-range: cover; }
+  .links a[href="#modes"] { animation-name: spy; }
+  .links a[href="#modes"]::after { animation-name: spyline; }
+  #faq { view-timeline: --sp-faq block; view-timeline-inset: 38% 56%; }
+  .links a[href="#faq"], .links a[href="#faq"]::after { animation-timing-function: linear; animation-timeline: --sp-faq; animation-range: cover; }
+  .links a[href="#faq"] { animation-name: spy; }
+  .links a[href="#faq"]::after { animation-name: spyline; }
+  @keyframes spy { from, to { background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--text); } }
+  @keyframes spyline { from, to { transform: scaleX(1); } }
+}
 /* Hero */
 .hero { position: relative; padding: clamp(2.5rem, 6vw, 5rem) 0 2rem; overflow: clip; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px); background-size: 22px 22px; mask-image: radial-gradient(ellipse 80% 70% at 60% 30%, #000 30%, transparent 75%); }
@@ -249,19 +278,58 @@ h1 .scribble { stroke-width: 6; }
 @media (prefers-reduced-motion: no-preference) { h1 .scribble path { animation: draw 1.1s .5s cubic-bezier(.6,0,.2,1) both; } }
 .lead { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.3rem); color: var(--muted); max-width: 33rem; }
 .lead b { color: var(--text); }
+.ailine { display: flex; align-items: center; gap: .7rem; margin: 0; max-width: 33rem; color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.ailine a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .22em; }
+.ailine a:hover { text-decoration-color: currentColor; }
+.ailine b { color: var(--text); }
 .facts { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: .93rem; font-weight: 600; }
 .facts li { display: inline-flex; align-items: center; gap: .35rem; }
 .facts svg, .ticks svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 .art { position: relative; padding-top: 2.2rem; perspective: 1600px; }
-.art .tilt { position: relative; transform: rotateY(-11deg) rotateX(5deg) rotateZ(1deg); transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
-.art:hover .tilt { transform: none; }
+.art { --rx: 5deg; --ry: -11deg; --rz: 1deg; }
+.art .tilt { position: relative; transform: rotateY(var(--ry)) rotateX(var(--rx)) rotateZ(var(--rz)); transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.art:hover { --rx: 0deg; --ry: 0deg; --rz: 0deg; }
+/* Six invisible patches over the picture: the window turns a little towards the one the pointer is in. */
+.zones { position: absolute; inset: 2.2rem 0 0; z-index: 2; display: grid; grid-template: 1fr 1fr / repeat(3, 1fr); }
+@media (hover: none), (max-width: 40rem) { .zones { display: none; } }
+.art:has(.zones i:nth-child(1):hover) { --ry: -7deg; --rx: -6deg; }
+.art:has(.zones i:nth-child(2):hover) { --ry: 0deg; --rx: -6deg; }
+.art:has(.zones i:nth-child(3):hover) { --ry: 7deg; --rx: -6deg; }
+.art:has(.zones i:nth-child(4):hover) { --ry: -7deg; --rx: 6deg; }
+.art:has(.zones i:nth-child(5):hover) { --ry: 0deg; --rx: 6deg; }
+.art:has(.zones i:nth-child(6):hover) { --ry: 7deg; --rx: 6deg; }
+.art .frame { transition: box-shadow .35s; }
+.frame img { transition: filter .5s; }
 .folder { position: absolute; top: -1.9rem; left: 1.2rem; display: flex; gap: .45rem; z-index: 0; }
-.folder i { display: block; width: clamp(3.2rem, 9vw, 5.5rem); height: 2.4rem; border-radius: 12px 12px 0 0; background: var(--c); }
+.folder i { transition: translate .25s, filter .25s; display: block; width: clamp(3.2rem, 9vw, 5.5rem); height: 2.4rem; border-radius: 12px 12px 0 0; background: var(--c); }
+.folder i:hover { translate: 0 -.45rem; filter: brightness(1.1); }
+.art:has(.folder i:nth-child(1):hover) .frame { box-shadow: var(--shadow), 0 0 0 2px var(--teal), 0 0 46px -8px var(--teal); }
+.art:has(.folder i:nth-child(2):hover) .frame { box-shadow: var(--shadow), 0 0 0 2px var(--coral), 0 0 46px -8px var(--coral); }
+.art:has(.folder i:nth-child(3):hover) .frame { box-shadow: var(--shadow), 0 0 0 2px var(--butter), 0 0 46px -8px var(--butter); }
 .folder i:nth-child(1) { --c: var(--teal); } .folder i:nth-child(2) { --c: var(--coral); } .folder i:nth-child(3) { --c: var(--butter); }
 .art .frame { position: relative; z-index: 1; }
 .sticker { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .85rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .45); font-size: .88rem; font-weight: 700; white-space: nowrap; animation: bob 6s ease-in-out infinite; }
-.sticker.s1 { left: -1.2rem; bottom: 14%; }
+a.sticker { color: inherit; text-decoration: none; }
+.sticker { transition: scale .2s, border-color .2s, box-shadow .2s; }
+.sticker:is(a, label):hover { scale: 1.07; border-color: var(--teal); box-shadow: 0 22px 44px -12px rgb(0 0 0 / .5); }
+.sticker:is(a, label):active { scale: .97; }
+.sticker:is(a, label):focus-visible, .sticker.s1:has(input:focus-visible) { outline: 2px solid var(--teal); outline-offset: 3px; }
+.sticker.s1 { left: -1.2rem; bottom: 14%; cursor: pointer; }
+.s1 input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sticker .off { display: none; }
+.art:has(.s1 input:not(:checked)) .sticker .on { display: none; }
+.art:has(.s1 input:not(:checked)) .sticker .off { display: inline; }
+.art:has(.s1 input:not(:checked)) .frame img { filter: grayscale(.85) brightness(.78); }
+.art:has(.s1 input:not(:checked)) .dotc { background: var(--muted-c); box-shadow: 1rem 0 0 var(--muted-c), 2rem 0 0 var(--muted-c); }
+.s1 .switch { transition: background .25s; }
+.s1 .switch::after { transition: right .25s, left .25s; }
+.s1 input:not(:checked) ~ .switch { background: var(--muted-c); }
+.s1 input:not(:checked) ~ .switch::after { right: auto; left: 3px; }
+@media (prefers-reduced-motion: no-preference) { .s1 input:checked ~ .switch { animation: ping 2.4s 2.5s 2; } @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 .7rem transparent; } } }
+.s2 kbd { transition: translate .12s, border-bottom-width .12s; }
+.s2:hover kbd, .s2:active kbd { translate: 0 2px; border-bottom-width: 1px; }
+.s2:hover kbd + kbd { transition-delay: .14s; }
 .sticker.s2 { right: -.8rem; top: 10%; animation-delay: -3s; }
 .sticker.s3 { right: 12%; bottom: -1.3rem; animation-delay: -1.5s; }
 .switch { width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--green); position: relative; flex: none; }
@@ -275,8 +343,10 @@ h1 .scribble { stroke-width: 6; }
 .ticker .track { display: flex; width: max-content; animation: slide 48s linear infinite; }
 .ticker ul { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; }
 .ticker li { display: inline-flex; align-items: center; gap: .6rem; padding: 0 1.3rem; font-weight: 800; font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; }
-.ticker li::before { content: ""; width: .7rem; height: .7rem; border-radius: 3px; background: var(--c); }
-.ticker li:nth-child(4n+1) { --c: var(--teal); } .ticker li:nth-child(4n+2) { --c: var(--coral); } .ticker li:nth-child(4n+3) { --c: var(--sky); } .ticker li:nth-child(4n) { --c: var(--butter); }
+.ticker li i { display: grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 7px; background: var(--bg); color: var(--c); font-style: normal; font-size: .82rem; font-weight: 900; line-height: 1; letter-spacing: 0; }
+.ticker li em { padding: .12rem .55rem; border-radius: 99px; background: color-mix(in srgb, var(--c) 38%, var(--text)); color: var(--bg); font-style: normal; font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.ticker:hover .track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker .track { animation: none; } }
 @keyframes slide { to { transform: translateX(-50%); } }
 
 /* The sort: loose tabs become groups */
@@ -631,6 +701,7 @@ h1 .scribble { stroke-width: 6; }
       <span class="tag" style="--c:var(--teal)">Tab groups &amp; tab manager for Chrome</span>
       <h1 id="top-h">Tabs, <span class="pop">huddle up.<svg class="scribble" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 11 C 48 4, 96 3, 140 7 S 226 13, 297 5"/></svg></span></h1>
       <p class="lead">New tabs jump into the <b>right group</b> the moment they open. One search box finds anything and <b>takes orders</b>. Every project gets its own workspace.</p>
+      <p class="ailine"><span class="ai-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>AI</span><a href="#ai">Let <b>on-device AI</b> sort the pile: it groups loose tabs by topic and names each group for you, privately, with Chrome’s built-in model.</a></p>
       <a class="cta" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
       <span><strong>Add to Chrome</strong><small>Opens the Chrome Web Store</small></span>
@@ -643,12 +714,13 @@ h1 .scribble { stroke-width: 6; }
         <div class="folder" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="images/1-overview.png" alt="Tab Huddle’s full-page view: every window, group and tab, with a suggestion line offering to group four tabs from one site" width="1280" height="800"></div>
       </div>
-      <span class="sticker s1" aria-hidden="true"><span class="switch"></span>Autopilot on</span>
-      <span class="sticker s2" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd> search anything</span>
-      <span class="sticker s3" aria-hidden="true"><span class="dotc"></span>6 groups</span>
+      <div class="zones" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <label class="sticker s1" title="Try it: switch Autopilot off and on"><input type="checkbox" checked aria-label="Autopilot, a demonstration: switch it off and on"><span class="switch"></span><span class="on">Autopilot on</span><span class="off">Autopilot off</span></label>
+      <a class="sticker s2" href="#commands"><kbd>Ctrl</kbd><kbd>K</kbd> search anything</a>
+      <a class="sticker s3" href="#sort"><span class="dotc"></span><span class="on">6 groups</span><span class="off">26 loose tabs</span></a>
     </div>
   </div>
-  <div class="ticker" aria-hidden="true"><div class="track"><ul><li>Flights to Lisbon</li><li>Pull request #482</li><li>Roadmap Q4</li><li>Inbox (3)</li><li>Alfama guesthouses</li><li>Pipeline #9131</li><li>OKR tracker</li><li>Standing desks compared</li><li>Tram 28</li><li>API reference</li><li>Packing list</li><li>A survey of vector search</li><li>Team sync notes</li><li>Household budget</li></ul><ul><li>Flights to Lisbon</li><li>Pull request #482</li><li>Roadmap Q4</li><li>Inbox (3)</li><li>Alfama guesthouses</li><li>Pipeline #9131</li><li>OKR tracker</li><li>Standing desks compared</li><li>Tram 28</li><li>API reference</li><li>Packing list</li><li>A survey of vector search</li><li>Team sync notes</li><li>Household budget</li></ul></div></div>
+  <div class="ticker" aria-hidden="true"><div class="track"><ul><li style="--c:var(--teal)"><i>F</i>Flights to Lisbon<em>Trip</em></li><li style="--c:var(--coral)"><i>P</i>Pull request #482<em>Code</em></li><li style="--c:var(--butter)"><i>R</i>Roadmap Q4<em>Work</em></li><li style="--c:var(--sky)"><i>S</i>Standing desks compared<em>Home</em></li><li style="--c:var(--teal)"><i>A</i>Alfama guesthouses<em>Trip</em></li><li style="--c:var(--coral)"><i>P</i>Pipeline #9131<em>Code</em></li><li style="--c:var(--butter)"><i>O</i>OKR tracker<em>Work</em></li><li style="--c:var(--sky)"><i>H</i>Household budget<em>Home</em></li><li style="--c:var(--teal)"><i>T</i>Tram 28<em>Trip</em></li><li style="--c:var(--coral)"><i>A</i>API reference<em>Code</em></li><li style="--c:var(--butter)"><i>T</i>Team sync notes<em>Work</em></li><li style="--c:var(--teal)"><i>P</i>Packing list<em>Trip</em></li><li style="--c:var(--green)"><i>A</i>A survey of vector search<em>Reading</em></li><li style="--c:var(--butter)"><i>I</i>Inbox (3)<em>Work</em></li></ul><ul><li style="--c:var(--teal)"><i>F</i>Flights to Lisbon<em>Trip</em></li><li style="--c:var(--coral)"><i>P</i>Pull request #482<em>Code</em></li><li style="--c:var(--butter)"><i>R</i>Roadmap Q4<em>Work</em></li><li style="--c:var(--sky)"><i>S</i>Standing desks compared<em>Home</em></li><li style="--c:var(--teal)"><i>A</i>Alfama guesthouses<em>Trip</em></li><li style="--c:var(--coral)"><i>P</i>Pipeline #9131<em>Code</em></li><li style="--c:var(--butter)"><i>O</i>OKR tracker<em>Work</em></li><li style="--c:var(--sky)"><i>H</i>Household budget<em>Home</em></li><li style="--c:var(--teal)"><i>T</i>Tram 28<em>Trip</em></li><li style="--c:var(--coral)"><i>A</i>API reference<em>Code</em></li><li style="--c:var(--butter)"><i>T</i>Team sync notes<em>Work</em></li><li style="--c:var(--teal)"><i>P</i>Packing list<em>Trip</em></li><li style="--c:var(--green)"><i>A</i>A survey of vector search<em>Reading</em></li><li style="--c:var(--butter)"><i>I</i>Inbox (3)<em>Work</em></li></ul></div></div>
   <nav class="moves wrap" aria-label="What it does">
     <a href="#sort" style="--c:var(--coral)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>Sort</b><span class="d">New tabs find their group</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
     <a href="#commands" style="--c:var(--sea)"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><b>Find</b><span class="d">Search, then say what to do</span><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a>
@@ -782,7 +854,7 @@ h1 .scribble { stroke-width: 6; }
       <article class="x reveal"><h3>Later and snooze</h3><p>Keep a page for another day, or have it come back by itself at a time you say.</p></article>
       <article class="x reveal"><h3>Suspend idle tabs</h3><p>Let tabs you are not using sleep, to free memory.</p></article>
       <article class="x reveal"><h3>Side panel and popup</h3><p>A compact tab bar beside your pages, and a quick popup from the toolbar.</p></article>
-      <article class="x reveal"><h3>Themes</h3><p>Match the system, go light or dark, or pick a background colour of your own.</p></article>
+      <article class="x reveal"><h3>Themes</h3><p>Match the system, go light or dark, try sepia, choose a high contrast theme, or pick a background colour of your own.</p></article>
       <article class="x reveal"><h3>Who is making noise</h3><p>A line names the tab playing sound, with a button to go straight to it.</p></article>
       <article class="x reveal"><h3>A tab limit</h3><p>Pick a number, and the toolbar count turns amber when you pass it.</p></article>
       <article class="x reveal"><h3>Export and import</h3><p>Everything exports to JSON, HTML or Markdown, and imports from a file.</p></article>
