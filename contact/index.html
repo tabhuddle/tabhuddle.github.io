@@ -90,7 +90,7 @@ h3 { font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; }
 .more .panel a:hover { background: var(--surface-2); }
 .more .panel a[aria-current] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--teal); }
 .more.small-only { display: none; }
-@media (max-width: 52rem) {
+@media (max-width: 56rem) {
   .links { display: none; } .mini { margin-left: auto; }
   .more.small-only { display: block; }
   .more .morebtn .chev { display: none; }
@@ -443,9 +443,25 @@ td .none { color: var(--faint); font-size: .88rem; }
 .newsgroup > .tag { justify-self: start; }
 .newsgroup > h3 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
 .news { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .news:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
 .news .card h4 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
 @media (min-width: 40rem) { .news { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 60rem) { .news { grid-template-columns: repeat(3, 1fr); } }
+
+/* Release notes: the version on the left, what changed on the right. */
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.6rem, 3vw, 2.2rem); }
+.rel { display: grid; gap: .7rem; padding-bottom: clamp(1.6rem, 3vw, 2.2rem); border-bottom: 1.5px dashed var(--line-2); scroll-margin-top: 5rem; }
+.rel:last-child { border-bottom: 0; }
+.relhead { display: flex; align-items: baseline; gap: .8rem; }
+.relhead h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); letter-spacing: -.03em; }
+.relhead .when { color: var(--faint); font-size: .9rem; font-weight: 700; }
+.relbody { display: grid; gap: .5rem; max-width: 46rem; }
+.relbody .what { margin: 0; color: var(--text); font-weight: 650; }
+.relbody h3 { display: flex; align-items: center; gap: .6rem; margin: .7rem 0 0; color: var(--c); font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.relbody h3::before { content: ""; width: .7rem; height: .45rem; border-radius: 3px 3px 1px 1px; background: var(--c); }
+.relbody ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; color: var(--muted); }
+.relbody li::marker { color: var(--c, var(--teal)); }
+@media (min-width: 52rem) { .rel { grid-template-columns: 12rem 1fr; gap: 2rem; } .relhead { flex-direction: column; gap: .2rem; align-self: start; position: sticky; top: 5.5rem; } }
 
 /* Not found */
 .lost { min-height: 50vh; }
@@ -475,8 +491,8 @@ td .none { color: var(--faint); font-size: .88rem; }
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="../"><img src="../images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
-    <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/" aria-current="page">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
-    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/" aria-current="page">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
+    <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/" aria-current="page">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
+    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/" aria-current="page">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
     <a class="mini" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
   </div>
 </header>
@@ -540,7 +556,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <p>Tab groups &amp; tab manager for Chrome. Free, with no account, and everything stays on your computer.</p>
       </div>
       <div class="cols">
-      <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
+      <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
       <div style="--c:var(--butter)"><strong>Links</strong><a href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">Chrome Web Store</a><a href="../privacy-policy/">Privacy policy</a><a href="mailto:tabhuddle@gmail.com">tabhuddle@gmail.com</a></div>
       </div>
     </div>

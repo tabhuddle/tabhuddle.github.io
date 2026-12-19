@@ -90,7 +90,7 @@ h3 { font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; }
 .more .panel a:hover { background: var(--surface-2); }
 .more .panel a[aria-current] { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--teal); }
 .more.small-only { display: none; }
-@media (max-width: 52rem) {
+@media (max-width: 56rem) {
   .links { display: none; } .mini { margin-left: auto; }
   .more.small-only { display: block; }
   .more .morebtn .chev { display: none; }
@@ -443,9 +443,25 @@ td .none { color: var(--faint); font-size: .88rem; }
 .newsgroup > .tag { justify-self: start; }
 .newsgroup > h3 { font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.03em; }
 .news { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 40rem) { .news:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
 .news .card h4 { margin: 0; font-size: 1.1rem; letter-spacing: -.01em; }
 @media (min-width: 40rem) { .news { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 60rem) { .news { grid-template-columns: repeat(3, 1fr); } }
+
+/* Release notes: the version on the left, what changed on the right. */
+.releases { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.6rem, 3vw, 2.2rem); }
+.rel { display: grid; gap: .7rem; padding-bottom: clamp(1.6rem, 3vw, 2.2rem); border-bottom: 1.5px dashed var(--line-2); scroll-margin-top: 5rem; }
+.rel:last-child { border-bottom: 0; }
+.relhead { display: flex; align-items: baseline; gap: .8rem; }
+.relhead h2 { font-size: clamp(1.6rem, 3vw, 2.15rem); letter-spacing: -.03em; }
+.relhead .when { color: var(--faint); font-size: .9rem; font-weight: 700; }
+.relbody { display: grid; gap: .5rem; max-width: 46rem; }
+.relbody .what { margin: 0; color: var(--text); font-weight: 650; }
+.relbody h3 { display: flex; align-items: center; gap: .6rem; margin: .7rem 0 0; color: var(--c); font-size: .8rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.relbody h3::before { content: ""; width: .7rem; height: .45rem; border-radius: 3px 3px 1px 1px; background: var(--c); }
+.relbody ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; color: var(--muted); }
+.relbody li::marker { color: var(--c, var(--teal)); }
+@media (min-width: 52rem) { .rel { grid-template-columns: 12rem 1fr; gap: 2rem; } .relhead { flex-direction: column; gap: .2rem; align-self: start; position: sticky; top: 5.5rem; } }
 
 /* Not found */
 .lost { min-height: 50vh; }
@@ -499,8 +515,8 @@ td .none { color: var(--faint); font-size: .88rem; }
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="../"><img src="../images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
-    <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/" aria-current="page">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
-    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/" aria-current="page">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
+    <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/" aria-current="page">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
+    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/" aria-current="page">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
     <a class="mini" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
   </div>
 </header>
@@ -722,12 +738,35 @@ td .none { color: var(--faint); font-size: .88rem; }
         <ol class="cards steps">
           <li class="card"><h3>Switch to Advanced</h3><p>With the Mode box at the top of the menu on the left.</p></li>
           <li class="card"><h3>Turn it on</h3><p>In <b>Settings → On-device AI</b>, switch on <b>Use AI features</b>. <b>Test the model</b> says whether it answered, or why it could not.</p></li>
-          <li class="card"><h3>Use it</h3><p><b>Group by topic</b> is in the Regroup menu. <b>Suggest a name</b> is in a group’s menu.</p></li>
+          <li class="card"><h3>Use it</h3><p><b>Group by topic</b> is in the Regroup menu. <b>Suggest a name</b> is in a group’s menu, and when you name a saved item.</p></li>
         </ol>
+        <div class="cards">
+          <div class="card"><h3>Group by topic</h3><p>Sorts the loose tabs in a window by what they are about, even when they are on different sites. Flights, hotels and a map of Lisbon end up together as <b>Lisbon trip</b>. In the Regroup menu, and on the Rules &amp; Autopilot page.</p></div>
+          <div class="card"><h3>Name an open group</h3><p>Reads the titles of the tabs in a group and offers a short name for it. You can change it before it is used. <b>Suggest a name…</b> is in a group’s menu.</p></div>
+          <div class="card"><h3>Name what you save</h3><p>On the Shelf, <b>Suggest a name…</b> in the menu of a saved group, window or workspace, or the button when you name one, fills the box from what is in it. For a whole window it reads its groups and some of their page titles. You can still type your own.</p></div>
+        </div>
+        <h3>An example, step by step</h3>
+        <p>You have twelve loose tabs open: some about a trip to Lisbon, some about a talk you are preparing.</p>
+        <ol class="cards steps">
+          <li class="card"><h3>Ask</h3><p>Open the Regroup menu and choose <b>Group by topic…</b>. The model reads the titles and sites, which takes a few seconds.</p></li>
+          <li class="card"><h3>Look</h3><p>A list shows each proposed group with its tabs, and which tabs would be left out. Nothing has changed yet.</p></li>
+          <li class="card"><h3>Adjust</h3><p>Untick any group you do not want. Press the pencil to rename one. The list of tabs left ungrouped follows your ticks.</p></li>
+          <li class="card"><h3>Group</h3><p>Press <b>Group</b>. The tabs move, and a message says how many. <b>Undo</b>, or <kbd>Ctrl</kbd><kbd>Z</kbd>, takes it back.</p></li>
+        </ol>
+        <h3>What it reads, and what it leaves alone</h3>
         <ul>
-          <li>It uses the model built into Chrome, which runs on your computer. It is given tab titles and site names only, never what is on a page, and nothing is sent anywhere.</li>
-          <li>You see the proposed groups first, and can untick or rename any. Undo takes a grouping back. Pinned tabs and groups you made are left alone.</li>
-          <li>It needs Chrome 138 or newer on a computer that can run Chrome’s built-in model, with about 22 GB of free disk space. Chrome downloads the model itself the first time, and Tab Huddle shows the progress.</li>
+          <li>It is given tab titles and site names only, never what is on a page, and nothing is sent anywhere. Chrome’s model runs on your computer.</li>
+          <li>Group by topic works on loose tabs, and on tabs waiting in your leftover group. Pinned tabs, tabs in groups you made, Tab Huddle’s own pages and browser pages are left alone.</li>
+          <li>It looks at up to 60 tabs at a time, and a new group needs at least two tabs, or your minimum if that is higher. A tab can join a group of the same name that is already there. Tabs that fit nowhere stay as they are.</li>
+          <li>The titles and the answers are in English. Other languages may give weaker groups.</li>
+          <li>You always see what it proposes first, and nothing changes until you confirm. Undo takes a grouping back.</li>
+        </ul>
+        <h3>Setting it up, and checking that it works</h3>
+        <ul>
+          <li>It needs Chrome 138 or newer on a computer that can run Chrome’s built-in model, with about 22 GB of free disk space. Chrome downloads the model itself the first time, a few gigabytes, once. Tab Huddle shows the progress.</li>
+          <li><b>Settings → On-device AI</b> says whether this computer can run it: not supported, not available, ready to download, downloading, or ready. <b>Test the model</b> asks it a small question and tells you how long it took, or why it could not answer.</li>
+          <li>If it says the model took too long, try again with fewer tabs open in the window. If it says the tabs do not share clear topics, there was nothing worth grouping, and nothing was changed.</li>
+          <li>Switch <b>Use AI features</b> off and the AI items disappear from the menus. Nothing else changes.</li>
         </ul>
       </section>
 
@@ -751,6 +790,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <h2 id="trouble-h">Something looks wrong?</h2>
         <div class="fixes">
           <article class="fix"><h3>A shortcut does nothing</h3><p>Open <code>chrome://extensions/shortcuts</code> and check that the key is set for Tab Huddle. Chrome does not give a key to an extension when another one already holds it, so pick a different key.</p></article>
+          <article class="fix"><h3>Group by topic did nothing</h3><p>Open <b>Settings → On-device AI</b> and press <b>Test the model</b>: it says whether the model runs here, and why not if it does not. If it works, the window may have no loose tabs to sort, since tabs in groups you made and pinned tabs are left alone, or the tabs share no clear topic.</p></article>
           <article class="fix"><h3>The AI option is missing</h3><p>It is part of Advanced mode: switch, then look in Settings under On-device AI. It needs Chrome 138 or newer and a computer that can run Chrome’s model; when it cannot run, the card says why.</p></article>
           <article class="fix"><h3>Regroup left some tabs alone</h3><p>Read the message it shows: it says why. Tabs in groups you made are left as they are (its <b>Regroup those too</b> button includes them), a group waits until enough tabs belong in it (<b>Change the minimum</b> opens that setting), and some tabs have no rule or site to group by.</p></article>
           <article class="fix"><h3>New tabs are not grouping</h3><p>On the Rules &amp; Autopilot page, check that Autopilot’s switch is on, and that a rule or grouping by site applies to the page. A new group may be waiting for more tabs (Tabs needed for a new group), and pinned tabs stay loose. For tabs that were already open, press Regroup.</p></article>
@@ -787,7 +827,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <p>Tab groups &amp; tab manager for Chrome. Free, with no account, and everything stays on your computer.</p>
       </div>
       <div class="cols">
-      <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
+      <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
       <div style="--c:var(--butter)"><strong>Links</strong><a href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">Chrome Web Store</a><a href="../privacy-policy/">Privacy policy</a><a href="mailto:tabhuddle@gmail.com">tabhuddle@gmail.com</a></div>
       </div>
     </div>
