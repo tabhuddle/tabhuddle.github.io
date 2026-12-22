@@ -553,7 +553,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <div class="cards">
           <div class="card"><h3>Popup</h3><p>Click the toolbar icon for a quick popup, to search and switch tabs.</p></div>
           <div class="card"><h3>Side panel</h3><p>A compact tab bar beside your pages: search, your groups as coloured bars, the tabs inside them and a New tab button.</p></div>
-          <div class="card"><h3>Full page</h3><p>Everything in its own tab: every window, group and tab, plus the Shelf, Rules &amp; Autopilot, Tidy up, Settings, Themes, Keys and Help. <b>Open full page</b> is at the top of the popup; if it is already open, Tab Huddle switches to it instead of opening another.</p></div>
+          <div class="card"><h3>Full page</h3><p>Everything in its own tab: every window, group and tab, plus the Shelf, Autopilot, Tidy up, Settings, Themes, Keys and Help. <b>Open full page</b> is at the top of the popup; if it is already open, Tab Huddle switches to it instead of opening another.</p></div>
         </div>
         <p>To make the toolbar icon open the side panel instead, go to <b>Settings → Where Tab Huddle appears → Clicking the toolbar icon opens</b>.</p>
         <h3>Simple or Advanced</h3>
@@ -583,11 +583,11 @@ td .none { color: var(--faint); font-size: .88rem; }
       <section class="hsec prose" id="groups" aria-labelledby="groups-h">
         <span class="tag" style="--c:var(--coral)">Groups &amp; Autopilot</span>
         <h2 id="groups-h">Groups that sort themselves.</h2>
-        <p><b>Autopilot</b> places each new page in its group as it opens: by your rules first, then, if you choose, by its site. The Rules &amp; Autopilot page holds the Autopilot switch and shows the steps a page takes, in order, so you can see why a tab went where it did. Regroup follows the same steps for the tabs already open, whether Autopilot is on or off.</p>
-        <div style="margin:1.4rem 0"><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="../images/site-autopilot.png" alt="The Rules &amp; Autopilot page: the Autopilot switch for new pages, then the steps a page takes to find its group: your rules, its site, enough tabs, and the rest" width="1280" height="800" loading="lazy"></div></div>
+        <p><b>Autopilot</b> places each new page in its group as it opens: by your rules first, then, if you choose, by its site. The Autopilot page holds the Autopilot switch and shows the steps a page takes, in order, so you can see why a tab went where it did. Regroup follows the same steps for the tabs already open, whether Autopilot is on or off.</p>
+        <div style="margin:1.4rem 0"><div class="frame"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="../images/site-autopilot.png" alt="The Autopilot page: the Autopilot switch for new pages, then the steps a page takes to find its group: your rules, its site, enough tabs, and the rest" width="1280" height="800" loading="lazy"></div></div>
         <div class="cards">
           <div class="card"><h3>Rules you can read <span class="adv">Advanced mode</span></h3><p>Write a rule as a sentence, such as “Put pages in Code when its site is github.com”. The open tabs it would catch are listed before you save.</p></div>
-          <div class="card"><h3>Regroup</h3><p>Brings the tabs already open in line with your rules and settings. It sits at the top, beside Undo; in the side panel it is in the <b>⋯</b> menu. Its arrow offers this window or all windows, grouping by site just this once, and ungrouping. Afterwards it says what it did and what it left alone.</p></div>
+          <div class="card"><h3>Regroup</h3><p>Brings the tabs already open in line with your rules and settings. It sits at the top, beside Undo; in the side panel it is in the <b>⋯</b> menu. Its arrow offers this window or all windows, grouping by site (now, without turning on automatic grouping), and ungrouping. Afterwards it says what it did and what it left alone.</p></div>
           <div class="card"><h3>Undo</h3><p>Press <kbd>Ctrl</kbd><kbd>Z</kbd>, or the arrow in the header, to take back the last change, until the browser closes.</p></div>
         </div>
         <h3>An example, step by step</h3>
@@ -601,7 +601,7 @@ td .none { color: var(--faint); font-size: .88rem; }
         <p>Undo covers closing, ungrouping, regrouping, applying rules, sorting, snoozing, merging, importing and deleting rules or saved items. Grouping that happens by itself as pages open is not recorded, and Undo reverses only that one change: whatever you did afterwards stays.</p>
         <ul>
           <li>Groups you named yourself are left as they are by Regroup and by grouping by site, unless <b>Let rules move tabs out of groups I made</b> is on. The message afterwards says how many tabs were left, and its <b>Regroup those too</b> or <b>Group those too</b> button includes them this once. Undo takes it back.</li>
-          <li>A new group can wait until enough tabs belong together: set <b>Tabs needed for a new group</b> on the Rules &amp; Autopilot page. A tab can always join a group that already exists.</li>
+          <li>A new group can wait until enough tabs belong together: set <b>Tabs needed for a new group</b> on the Autopilot page. A tab can always join a group that already exists.</li>
           <li>Pinned tabs are never grouped automatically.</li>
         </ul>
       </section>
@@ -676,8 +676,8 @@ td .none { color: var(--faint); font-size: .88rem; }
           <thead><tr><th scope="col">Label</th><th scope="col">Meaning</th><th scope="col">The button</th></tr></thead>
           <tbody>
             <tr><td><b>Away</b> and a time</td><td>Its tabs are closed. It waits on the Shelf. The time is when you last used it.</td><td><b>Switch</b> opens it in place of this window.</td></tr>
-            <tr><td><b>Open here</b></td><td>It is the window you are in now.</td><td><b>Put away</b> keeps it and closes the tabs.</td></tr>
-            <tr><td><b>Open in window&nbsp;2</b></td><td>It is open in another window.</td><td><b>Go to</b> takes you to that window.</td></tr>
+            <tr><td><b>Current window</b></td><td>It is the window you are in now.</td><td><b>Put away</b> keeps it and closes the tabs.</td></tr>
+            <tr><td><b>Window&nbsp;2</b></td><td>It is open in another window.</td><td><b>Go to</b> takes you to that window.</td></tr>
           </tbody>
         </table></div>
         <h3>Good to know</h3>
@@ -701,7 +701,7 @@ td .none { color: var(--faint); font-size: .88rem; }
             <tr><td>Concentrate on one group</td><td><b>Focus</b></td><td>The other groups fold. Nothing closes, and End focus puts it back.</td></tr>
           </tbody>
         </table></div>
-        <p class="callout" style="--c:var(--butter)"><b>Backups are off by default.</b> To turn them on, open the Rules &amp; Autopilot page and pick how often under <b>Backups</b>, from every 5 minutes to once a day. A backup is only made when something changed, waits on the Shelf, and runs only while Chrome is open.</p>
+        <p class="callout" style="--c:var(--butter)"><b>Backups are off by default.</b> To turn them on, open the Autopilot page and pick how often under <b>Backups</b>, from every 5 minutes to once a day. A backup is only made when something changed, waits on the Shelf, and runs only while Chrome is open.</p>
       </section>
 
       <section class="hsec prose" id="keys" aria-labelledby="keys-h">
@@ -738,26 +738,27 @@ td .none { color: var(--faint); font-size: .88rem; }
         <ol class="cards steps">
           <li class="card"><h3>Switch to Advanced</h3><p>With the Mode box at the top of the menu on the left.</p></li>
           <li class="card"><h3>Turn it on</h3><p>In <b>Settings → On-device AI</b>, switch on <b>Use AI features</b>. <b>Test the model</b> says whether it answered, or why it could not.</p></li>
-          <li class="card"><h3>Use it</h3><p><b>Group by topic</b> is in the Regroup menu. <b>Suggest a name</b> is in a group’s menu, and when you name a saved item.</p></li>
+          <li class="card"><h3>Use it</h3><p><b>Group by topic</b> is in the Regroup menu, the arrow beside Regroup. <b>Suggest a name</b> is in a group’s menu, and when you name a saved item.</p></li>
         </ol>
         <div class="cards">
-          <div class="card"><h3>Group by topic</h3><p>Sorts the loose tabs in a window by what they are about, even when they are on different sites. Flights, hotels and a map of Lisbon end up together as <b>Lisbon trip</b>. In the Regroup menu, and on the Rules &amp; Autopilot page.</p></div>
+          <div class="card"><h3>Group by topic</h3><p>Sorts the loose tabs in a window by what they are about, even when they are on different sites. Flights, hotels and a map of Lisbon end up together as <b>Lisbon trip</b>. In the Regroup menu, and on the Autopilot page.</p></div>
+          <div class="card"><h3>File new tabs by topic</h3><p>Step 4 of <b>Where tabs go</b> on the <b>Autopilot</b> page. A new tab that no rule or site picks up can join the group it fits best, among the groups you already have; it never makes a new group. It takes a few seconds, and it happens while a Tab Huddle page is open, since the model runs in a page, not in the background. With none open, new tabs are still grouped by your rules and sites.</p></div>
           <div class="card"><h3>Name an open group</h3><p>Reads the titles of the tabs in a group and offers a short name for it. You can change it before it is used. <b>Suggest a name…</b> is in a group’s menu.</p></div>
           <div class="card"><h3>Name what you save</h3><p>On the Shelf, <b>Suggest a name…</b> in the menu of a saved group, window or workspace, or the button when you name one, fills the box from what is in it. For a whole window it reads its groups and some of their page titles. You can still type your own.</p></div>
         </div>
         <h3>An example, step by step</h3>
         <p>You have twelve loose tabs open: some about a trip to Lisbon, some about a talk you are preparing.</p>
         <ol class="cards steps">
-          <li class="card"><h3>Ask</h3><p>Open the Regroup menu and choose <b>Group by topic…</b>. The model reads the titles and sites, which takes a few seconds.</p></li>
+          <li class="card"><h3>Ask</h3><p>Open the arrow beside <b>Regroup</b> and press <b>Group by topic</b>. The model reads the titles and sites, which takes a few seconds.</p></li>
           <li class="card"><h3>Look</h3><p>A list shows each proposed group with its tabs, and which tabs would be left out. Nothing has changed yet.</p></li>
-          <li class="card"><h3>Adjust</h3><p>Untick any group you do not want. Press the pencil to rename one. The list of tabs left ungrouped follows your ticks.</p></li>
+          <li class="card"><h3>Adjust</h3><p>Untick any group you do not want. Press the pencil to rename one. Open a group to move a tab to another group, to a new one or out of every group. Not what you hoped for? <b>Try again</b> asks the model once more. The list of tabs left ungrouped follows your changes.</p></li>
           <li class="card"><h3>Group</h3><p>Press <b>Group</b>. The tabs move, and a message says how many. <b>Undo</b>, or <kbd>Ctrl</kbd><kbd>Z</kbd>, takes it back.</p></li>
         </ol>
         <h3>What it reads, and what it leaves alone</h3>
         <ul>
           <li>It is given tab titles and site names only, never what is on a page, and nothing is sent anywhere. Chrome’s model runs on your computer.</li>
-          <li>Group by topic works on loose tabs, and on tabs waiting in your leftover group. Pinned tabs, tabs in groups you made, Tab Huddle’s own pages and browser pages are left alone.</li>
-          <li>It looks at up to 60 tabs at a time, and a new group needs at least two tabs, or your minimum if that is higher. A tab can join a group of the same name that is already there. Tabs that fit nowhere stay as they are.</li>
+          <li>Group by topic works on loose tabs, and on tabs waiting in your leftover group. Pinned tabs, Tab Huddle’s own pages and browser pages are left alone, and so are tabs in groups you made unless you tick <b>Include tabs already in groups</b>. Then your existing groups are taken apart and rebuilt by topic, and tabs no topic takes are left ungrouped; the window says which groups, and Undo brings them back.</li>
+          <li>It looks at up to 60 tabs at a time, in one question. A switch at the top of the window chooses how busy sites are handled, and your choice is remembered. <strong>Keep sites together</strong>, the default, shows a site with three or more different pages to the model as one item: it is never split, and whole sites with the same purpose can share a group. <strong>Sort every tab</strong> lets the model read every tab and split a site by topic. Changing it asks the model again. Names are put in plain words. A group needs three different pages, or two that plainly belong together, and a lone tab joins a group already there only when it fits. Identical tabs count as one line, and a group with a vague name, a name that joins two subjects, or far too many tabs gets a second look by itself, to split it or name it better. A new group needs at least two tabs, or your minimum if that is higher. A tab can join a group of the same name that is already there. Tabs that fit nowhere stay as they are.</li>
           <li>The titles and the answers are in English. Other languages may give weaker groups.</li>
           <li>You always see what it proposes first, and nothing changes until you confirm. Undo takes a grouping back.</li>
         </ul>
@@ -793,7 +794,7 @@ td .none { color: var(--faint); font-size: .88rem; }
           <article class="fix"><h3>Group by topic did nothing</h3><p>Open <b>Settings → On-device AI</b> and press <b>Test the model</b>: it says whether the model runs here, and why not if it does not. If it works, the window may have no loose tabs to sort, since tabs in groups you made and pinned tabs are left alone, or the tabs share no clear topic.</p></article>
           <article class="fix"><h3>The AI option is missing</h3><p>It is part of Advanced mode: switch, then look in Settings under On-device AI. It needs Chrome 138 or newer and a computer that can run Chrome’s model; when it cannot run, the card says why.</p></article>
           <article class="fix"><h3>Regroup left some tabs alone</h3><p>Read the message it shows: it says why. Tabs in groups you made are left as they are (its <b>Regroup those too</b> button includes them), a group waits until enough tabs belong in it (<b>Change the minimum</b> opens that setting), and some tabs have no rule or site to group by.</p></article>
-          <article class="fix"><h3>New tabs are not grouping</h3><p>On the Rules &amp; Autopilot page, check that Autopilot’s switch is on, and that a rule or grouping by site applies to the page. A new group may be waiting for more tabs (Tabs needed for a new group), and pinned tabs stay loose. For tabs that were already open, press Regroup.</p></article>
+          <article class="fix"><h3>New tabs are not grouping</h3><p>On the Autopilot page, check that Autopilot’s switch is on, and that a rule or grouping by site applies to the page. A new group may be waiting for more tabs (Tabs needed for a new group), and pinned tabs stay loose. For tabs that were already open, press Regroup.</p></article>
           <article class="fix"><h3>A command says it needs Advanced mode</h3><p>Pin, mute and put away are part of Advanced mode. Switch with the Mode box, and switch back whenever you like.</p></article>
           <article class="fix"><h3>A snoozed tab came back late</h3><p>Snoozes and backups run only while Chrome is open. One that came due while it was closed is handled at the next start.</p></article>
           <article class="fix"><h3>Sending support details</h3><p>On the Help page in Tab Huddle, under <b>Reporting a problem?</b>, press <b>Download support details</b>. The file holds the Tab Huddle version, your browser, your settings, your shortcut keys and how many windows, tabs, groups, rules and saved items you have. It holds no page titles, addresses or names. Attach it to your email.</p></article>
