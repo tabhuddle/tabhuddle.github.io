@@ -141,6 +141,14 @@ h3 { font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; }
 }
 
 /* The button */
+.ctarow { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.2rem; margin: 0 0 1.1rem; }
+.ctarow .cta { margin: 0; }
+.watch { display: inline-flex; align-items: center; gap: .65rem; padding: .7rem 1.1rem .7rem .9rem; border-radius: 16px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+.watch:hover { transform: translateY(-2px); border-color: var(--coral); }
+.watch svg { width: 1.7rem; height: 1.7rem; flex: none; fill: none; stroke: var(--coral); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.watch path { fill: var(--coral); }
+.watch span { display: grid; line-height: 1.25; }
+.watch small { color: var(--muted); font-weight: 600; font-size: .8rem; }
 .cta { display: inline-flex; align-items: center; gap: .85rem; padding: .85rem 1.3rem .85rem 1.1rem; border-radius: 16px; background: var(--accent); color: var(--accent-ink); text-decoration: none; box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 18px 40px -10px color-mix(in srgb, var(--accent) 55%, transparent); transition: transform .15s, box-shadow .15s; }
 .cta:hover { transform: translateY(-2px); box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 24px 48px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
 .cta:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
@@ -492,7 +500,7 @@ td .none { color: var(--faint); font-size: .88rem; }
   <div class="wrap">
     <a class="brand" href="../"><img src="../images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
     <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/" aria-current="page">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
-    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/" aria-current="page">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
+    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/" aria-current="page">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a><a href="https://www.youtube.com/watch?v=UOmQYc6OOcg" target="_blank" rel="noopener">Watch the demo</a><a href="https://www.youtube.com/channel/UCqkUgsHgn5RiXylhODD6dJQ" target="_blank" rel="noopener">YouTube channel</a></nav></div>
     <a class="mini" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
   </div>
 </header>
@@ -521,7 +529,7 @@ td .none { color: var(--faint); font-size: .88rem; }
           <li>Group by topic has a switch: Keep sites together (a site with three or more pages stays whole, and whole sites with one purpose can share a group) or Sort every tab (the model may split a site by topic). Your choice is remembered.</li>
           <li>Group by topic can include the tabs already in your groups: they are taken apart and rebuilt by topic, the window says which, tabs no topic takes are left ungrouped, and Undo brings them back.</li>
           <li>The proposed groups look like those on the Tabs page: open one to see its tabs and move any to another group, a new group or out of every group. A bar with a line of words shows what the model is doing.</li>
-          <li>Regroup, Group by site, Regroup including existing groups and Ungroup all show a preview first: the groups they would make, what is left as it is and why, with Apply and Cancel. Untick a group, rename it with the pencil, or send a tab to another group with Move to…, as in Group by topic; Apply then builds the groups as you left them. Tick “Skip this preview next time” to turn it off; Autopilot has a switch to bring it back. The keyboard shortcut and automatic grouping never ask.</li>
+          <li>Regroup, Group by site, Regroup including existing groups and Ungroup all show a preview first: the groups they would make, what is left as it is and why, with Cancel or a button to go ahead (Regroup, Group or Ungroup all). Untick a group, rename it with the pencil, or send a tab to another group with Move to…, as in Group by topic; going ahead builds the groups as you left them. Tick “Skip this preview next time” to turn it off; Autopilot has a switch to bring it back. The keyboard shortcut and automatic grouping never ask.</li>
           <li>Sepia, Parchment and Coffee themes, and three high contrast themes.</li>
           <li>Ten more group bar styles (Glass, Gradient, Tab, Bracket, Banner, Dots and Neon, and three high contrast ones), in a list with columns.</li>
           <li>After an update, one slim line on the full page says which version you have and links to these notes.</li>
@@ -536,14 +544,14 @@ td .none { color: var(--faint); font-size: .88rem; }
           <li>Sections on the Settings, Rules, Autopilot and Tidy up pages fold, and remember how you left them.</li>
           <li>Clearer tooltips everywhere, and a labelled More button on the Shelf.</li>
           <li>File new tabs by topic, a step on the Autopilot page (with AI and Autogroup on): a new tab that no rule or site picks up can join the group it fits best among your own, by asking Chrome’s on-device model. It never makes a new group, takes a few seconds, and happens while a Tab Huddle page is open.</li>
-          <li>Regroup, Group by site, Group by topic and Apply from the preview fold the groups of the window, leaving open the group you are in.</li>
+          <li>Regroup, Group by site, Group by topic and the preview’s own button fold the groups of the window, leaving open the group you are in.</li>
           <li>A Collapse menu button at the foot of the menu folds it to a rail of icons, in the popup and on the full page, to leave more room for the page. Expand menu brings the names back.</li>
           <li>The Shelf’s filters and its buttons are two separate groups, and the Shelf is more compact in the popup.</li>
           <li>The Shelf shows workspaces, Later pages and saved items as the same two-line card: icon, name with details underneath, a status and one main button. Later pages have an Open button, and a workspace says Current window, Window 2 or Away.</li>
         </ul>
         <h3 style="--c:var(--coral)">Fixed</h3>
         <ul>
-          <li>Apply in the preview follows what you edited: renamed groups, moved tabs and unticked groups. Unticking every group says nothing was regrouped.</li>
+          <li>The preview’s button follows what you edited: renamed groups, moved tabs and unticked groups. Unticking every group says nothing was regrouped.</li>
           <li>Undo after Regroup brings back groups that were folded or renamed, and a group emptied earlier in the same Regroup is made again instead of failing.</li>
           <li>A saved tab is found by its address if the list changed meanwhile, Delete shown also removes Later pages, in one Undo, and a page that Chrome refuses to open stays in Later.</li>
           <li>Importing a file says how many browser pages it left out. A site typed as an address in a rule is refused with a hint. Saturday morning counts as this weekend.</li>
@@ -636,6 +644,7 @@ td .none { color: var(--faint); font-size: .88rem; }
       </div>
       <div class="cols">
       <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
+      <div style="--c:var(--sky)"><strong>Watch</strong><a href="https://www.youtube.com/watch?v=UOmQYc6OOcg" target="_blank" rel="noopener">Watch the demo</a><a href="https://www.youtube.com/channel/UCqkUgsHgn5RiXylhODD6dJQ" target="_blank" rel="noopener">YouTube channel</a></div>
       <div style="--c:var(--butter)"><strong>Links</strong><a href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">Chrome Web Store</a><a href="../privacy-policy/">Privacy policy</a><a href="mailto:tabhuddle@gmail.com">tabhuddle@gmail.com</a></div>
       </div>
     </div>

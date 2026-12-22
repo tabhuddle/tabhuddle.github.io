@@ -141,6 +141,14 @@ h3 { font-size: 1.2rem; letter-spacing: -.015em; line-height: 1.2; }
 }
 
 /* The button */
+.ctarow { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.2rem; margin: 0 0 1.1rem; }
+.ctarow .cta { margin: 0; }
+.watch { display: inline-flex; align-items: center; gap: .65rem; padding: .7rem 1.1rem .7rem .9rem; border-radius: 16px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); text-decoration: none; transition: transform .15s, border-color .15s; }
+.watch:hover { transform: translateY(-2px); border-color: var(--coral); }
+.watch svg { width: 1.7rem; height: 1.7rem; flex: none; fill: none; stroke: var(--coral); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.watch path { fill: var(--coral); }
+.watch span { display: grid; line-height: 1.25; }
+.watch small { color: var(--muted); font-weight: 600; font-size: .8rem; }
 .cta { display: inline-flex; align-items: center; gap: .85rem; padding: .85rem 1.3rem .85rem 1.1rem; border-radius: 16px; background: var(--accent); color: var(--accent-ink); text-decoration: none; box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 18px 40px -10px color-mix(in srgb, var(--accent) 55%, transparent); transition: transform .15s, box-shadow .15s; }
 .cta:hover { transform: translateY(-2px); box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 24px 48px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
 .cta:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
@@ -492,7 +500,7 @@ td .none { color: var(--faint); font-size: .88rem; }
   <div class="wrap">
     <a class="brand" href="../"><img src="../images/icon-128.png" alt="" width="30" height="30"><span>Tab Huddle</span></a>
     <nav class="links" aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/" aria-current="page">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav>
-    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/" aria-current="page">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a></nav></div>
+    <div class="more small-only"><button class="morebtn" type="button" popovertarget="site-menu"><span class="lbl">Menu</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav class="panel" id="site-menu" popover aria-label="Site"><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/" aria-current="page">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../privacy-policy/">Privacy</a><a href="https://www.youtube.com/watch?v=UOmQYc6OOcg" target="_blank" rel="noopener">Watch the demo</a><a href="https://www.youtube.com/channel/UCqkUgsHgn5RiXylhODD6dJQ" target="_blank" rel="noopener">YouTube channel</a></nav></div>
     <a class="mini" href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to Chrome</a>
   </div>
 </header>
@@ -538,7 +546,7 @@ td .none { color: var(--faint); font-size: .88rem; }
       <span class="tag" style="--c:var(--butter)">Simpler, calmer</span>
       <h3>Fewer things to look at.</h3>
       <div class="news">
-        <article class="card" style="--c:var(--butter)"><h4>See it before it happens</h4><p>Regroup, Group by site and Ungroup all show the groups they would make first, with Apply and Cancel. Rename a group or move a tab before you apply. Skip it with one tick, and bring it back under Autopilot.</p></article>
+        <article class="card" style="--c:var(--butter)"><h4>See it before it happens</h4><p>Regroup, Group by site and Ungroup all show the groups they would make first, with Cancel or a button to go ahead. Rename a group or move a tab first. Skip it with one tick, and bring it back under Autopilot.</p></article>
         <article class="card" style="--c:var(--butter)"><h4>A simpler Simple mode</h4><p>Shorter menus, fewer buttons and notes, a flatter Autopilot page and no Keys page in the menu.</p></article>
         <article class="card" style="--c:var(--butter)"><h4>Sections that fold</h4><p>Sections on the Settings, Rules, Autopilot and Tidy up pages fold, and remember how you left them.</p></article>
         <article class="card" style="--c:var(--butter)"><h4>A note after an update</h4><p>After Tab Huddle updates, one line on the full page says which version you have and links to what changed. Dismiss it and it stays gone.</p></article>
@@ -579,6 +587,7 @@ td .none { color: var(--faint); font-size: .88rem; }
       </div>
       <div class="cols">
       <div style="--c:var(--coral)"><strong>Pages</strong><a href="../">Home</a><a href="../help/">Help</a><a href="../whats-new/">What’s new</a><a href="../release-notes/">Release notes</a><a href="../contact/">Contact</a><a href="../#faq">FAQ</a></div>
+      <div style="--c:var(--sky)"><strong>Watch</strong><a href="https://www.youtube.com/watch?v=UOmQYc6OOcg" target="_blank" rel="noopener">Watch the demo</a><a href="https://www.youtube.com/channel/UCqkUgsHgn5RiXylhODD6dJQ" target="_blank" rel="noopener">YouTube channel</a></div>
       <div style="--c:var(--butter)"><strong>Links</strong><a href="https://chromewebstore.google.com/detail/kkdcdnhdakmefgnkkeanallejnbdhjig" rel="noopener">Chrome Web Store</a><a href="../privacy-policy/">Privacy policy</a><a href="mailto:tabhuddle@gmail.com">tabhuddle@gmail.com</a></div>
       </div>
     </div>
